@@ -185,9 +185,9 @@ class VacuumGripper(Machine, TransitioningMachine[VacuumGripperConfig]):
         self.__vacuumSensRotEncoderCounter = 0
         self.__vacuumSensVerticalEncoderCounter = 0
         self.__vacuumSensArmEncoderCounter = 0
-        self.__axisArm = Axis.encoder(parameters.horizontal_axis_parameters)
-        self.__axisVertical = Axis.encoder(parameters.vertical_axis_parameters)
-        self.__axisRot = Axis.encoder(parameters.rotational_axis_parameters)
+        self.__axisArm = Axis.from_parameters(parameters.horizontal_axis_parameters)
+        self.__axisVertical = Axis.from_parameters(parameters.vertical_axis_parameters)
+        self.__axisRot = Axis.from_parameters(parameters.rotational_axis_parameters)
         self.__rot_reset_helper = ResetHelper()
         self.__vertical_reset_helper = ResetHelper()
         self.__arm_reset_helper = ResetHelper()
