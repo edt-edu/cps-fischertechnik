@@ -258,6 +258,8 @@ class Axis:
         if no_direction_change:
             return None
 
+        tracker.last_direction = direction
+
         logging.warning(f"Detected overshoot of {self.counterValueCurrent - counter_goal}")
         tracker.overshoot_count += 1
 
