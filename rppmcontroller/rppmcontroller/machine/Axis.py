@@ -3,7 +3,6 @@ from __future__ import annotations
 import logging
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from enum import Enum
 from typing import Optional
 from typing_extensions import override
 
@@ -20,16 +19,10 @@ from rppmcontroller.utils.PlusMinusStop import PlusMinusStop
 _DEFAULT_PWM_VALUE = 100
 
 
-class AxisType(Enum):
-    """used to differentiate between axis using impulse counters and encoders"""
-    Counter = 1
-    Encoder = 2
-
-
 class Axis:
 
     @staticmethod
-    def encoder(parameters: AxisParameters) -> Axis:
+    def from_parameters(parameters: AxisParameters) -> Axis:
         """
         Create a new Encoder type axis based on the given parameters
         :param parameters: The parameters to configure the axis
@@ -42,14 +35,13 @@ class Axis:
         approach_control = parameters.control_parameters if isinstance(
             parameters.control_parameters,
             ApproachParameters) else None
-        return Axis(axis_type=AxisType.Encoder,
-                    tolerance=tolerance,
+        return Axis(tolerance=tolerance,
                     max_counter_value=parameters.max_counter_value,
                     pid_controller=pid_controller,
                     approach_control=approach_control,
                     allowed_overshoots=parameters.allowed_overshoots)
 
-    def __init__(self, axis_type: AxisType,
+    def __init__(self,
                  tolerance: int,
                  max_counter_value: int | None = None,
                  *,
@@ -59,7 +51,6 @@ class Axis:
                  allowed_overshoots: int | None = None):
         """
         constructor creates ImpulseCounter object if necessary
-        :param axis_type: What kind of axis this is
         :param tolerance: How much tolerance the axis may have
         :param max_counter_value: If the counter exceeds this value, the axis
         :param pwm_standard_speed: How fast the axis should move normally
@@ -68,10 +59,8 @@ class Axis:
         will not move to higher counter-values
         :param allowed_overshoots: How often the target value may be overshot before the movement will be aborted and the target is considered reached
         """
-        self.__type = axis_type
-        self._counter = ImpulseCounter() if axis_type == AxisType.Counter else Counter()
+        self._counter = Counter()
         self.__tolerance = tolerance
-        self.__first = True
         self.__standard_speed = pwm_standard_speed
         self.__approach_control = approach_control
         self.__max_counter_value = max_counter_value
@@ -81,7 +70,7 @@ class Axis:
         # current input state
         self.__at_ref_switch: bool = False
         """Whether the axis has reached and pressed the ref-switch"""
-        self.__counter_input: int = 0
+        self._counter_input: int = 0
         """The current value of the counter"""
 
         # outputs
@@ -93,10 +82,7 @@ class Axis:
         """How quickly the axis should move, 100 means 100%. Most motors need at least 15 or similar to move at all."""
 
         # play values; those and the tolerances are fully ignored, when a pid controller is used.
-        if axis_type == AxisType.Encoder:
-            self.play = 8
-        else:
-            self.play = 2
+        self.play = 8
 
     @property
     def counterValueCurrent(self):
@@ -112,7 +98,7 @@ class Axis:
 
     @property
     def counterinput(self):
-        return self.__counter_input
+        return self._counter_input
 
     @property
     def outputplus(self):
@@ -139,7 +125,7 @@ class Axis:
         :return: None
         """
         self.__at_ref_switch = at_end_pos
-        self.__counter_input = current_counter_input
+        self._counter_input = current_counter_input
 
     # we might want to make this method non-static in the future
     # noinspection PyMethodMayBeStatic
@@ -370,35 +356,7 @@ class Axis:
         The direction used in that case will be determined by the current outputs.
         :return: None
         """
-        if not isinstance(self._counter, ImpulseCounter):
-            self.counterValueCurrent = self.__counter_input
-            return
-
-        # special handling for counter type axis TODO this case could be solved via inheritance
-        direction = self.calculate_direction()
-        if direction == PlusMinusStop.STOP:
-            return
-
-        self.counterValueCurrent = self._counter.compute(self.__counter_input,
-                                                         direction)
-        logging.debug(self.counterValueCurrent)
-
-        # impulse counters usually rely on the previous direction, which
-        # might be nonsense in some edge cases
-        self.__reset_counter_if_needed()
-
-    def __reset_counter_if_needed(self) -> None:
-        """
-        Resets the current counter value to zero on the first call of this
-        method or when the ref-switch is reached.
-        :return: None
-        """
-        if not self.__first and not self.endpos:
-            return
-
-        self.__first = False
-        logging.debug("Reset counter here here here here here here")
-        self.counterValueCurrent = 0
+        self.counterValueCurrent = self._counter_input
 
     def calculate_direction(self) -> PlusMinusStop:
         """
@@ -445,6 +403,56 @@ class Axis:
 
         if self.__pid_controller is not None:
             self.__pid_controller.reset()
+
+
+class ImpulseCounterAxis(Axis):
+    """
+    An axis which uses an ImpulseCounter instead of a normal counter
+    """
+
+    def __init__(self,
+                 tolerance: int,
+                 max_counter_value: int | None = None,
+                 *,
+                 pwm_standard_speed: int = 100,
+                 pid_controller: DiscretePIDController | None = None,
+                 approach_control: ApproachParameters | None = None,
+                 allowed_overshoots: int | None = None):
+        super().__init__(tolerance, max_counter_value,
+                         pwm_standard_speed=pwm_standard_speed,
+                         pid_controller=pid_controller,
+                         approach_control=approach_control,
+                         allowed_overshoots=allowed_overshoots)
+        self._counter = ImpulseCounter()
+        self.play = 2
+        self.__first = True
+
+    @override
+    def _update_current_counter_value(self) -> None:
+        direction = self.calculate_direction()
+        if direction == PlusMinusStop.STOP:
+            return
+
+        self.counterValueCurrent = self._counter.compute(self._counter_input,
+                                                         direction)
+        logging.debug(self.counterValueCurrent)
+
+        # impulse counters usually rely on the previous direction, which
+        # might be nonsense in some edge cases
+        self.__reset_counter_if_needed()
+
+    def __reset_counter_if_needed(self) -> None:
+        """
+        Resets the current counter value to zero on the first call of this
+        method or when the ref-switch is reached.
+        :return: None
+        """
+        if not self.__first and not self.endpos:
+            return
+
+        self.__first = False
+        logging.debug("Reset counter here here here here here here")
+        self.counterValueCurrent = 0
 
 
 @dataclass
