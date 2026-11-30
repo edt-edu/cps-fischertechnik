@@ -1,7 +1,7 @@
 import unittest
 
-from rppmcontroller.machine.Axis import Axis, AxisType, \
-    OvershootLimitExceededError
+from rppmcontroller.machine.Axis import Axis, OvershootLimitExceededError, \
+    ImpulseCounterAxis
 from rppmcontroller.machine.AxisConfig import AxisConfig
 from rppmcontroller.machine.MachineParameters import AxisParameters
 from rppmcontroller.utils.PlusMinusStop import PlusMinusStop
@@ -9,11 +9,11 @@ from rppmcontroller.utils.PlusMinusStop import PlusMinusStop
 
 class AxisTestCase(unittest.TestCase):
     def setUp(self):
-        counterTypePlay = Axis(AxisType.Counter, 0).play
+        counterTypePlay = ImpulseCounterAxis(0).play
         if counterTypePlay > 10:
             self.fail("Test is not made for such large play values!")
         tolerance = 10 - counterTypePlay
-        self.axis = Axis(AxisType.Counter, tolerance)
+        self.axis = ImpulseCounterAxis(tolerance)
 
     def testUpdate(self):
         """tests, that setter for counterInput works"""
@@ -68,7 +68,7 @@ class AxisTestCase(unittest.TestCase):
         Verifies that the axis will abort after overshooting the target three
         times.
         """
-        axis = Axis.encoder(AxisParameters(allowed_overshoots=3))
+        axis = Axis.from_parameters(AxisParameters(allowed_overshoots=3))
         target = AxisConfig.to_counter_goal(100)
 
         # initial target set, no overshoot here
