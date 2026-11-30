@@ -9,7 +9,7 @@ from rppmcontroller.behavior.CycleStepResult import CycleStepResult
 from rppmcontroller.behavior.CycleStepResultEnum import CycleStepResultEnum
 from rppmcontroller.behavior.decoratorFunctions import (cycle_step_function,
                                                         runner_augment_function)
-from rppmcontroller.machine.Axis import AxisType, Axis
+from rppmcontroller.machine.Axis import Axis
 from rppmcontroller.machine.AxisConfig import AxisConfig
 from rppmcontroller.machine.AxisMonitor import NamedAxisMonitor
 from rppmcontroller.machine.ConveyorState import ConveyorState
@@ -92,8 +92,9 @@ class HighBay(Machine, TransitioningMachine[HighBayConfig]):
         #  encoder
         self.__highbaySensHorizontalEncoderCounter = 0
         self.__highbaySensVerticalEncoderCounter = 0
-        self.__axisHorizontal = Axis(AxisType.Encoder, 5, parameters.max_horizontal_counter_value)
-        self.__axisVertical = Axis(AxisType.Encoder, 7, parameters.max_vertical_counter_value)
+        self.__axisHorizontal = Axis(5,
+                                     parameters.max_horizontal_counter_value)
+        self.__axisVertical = Axis(7, parameters.max_vertical_counter_value)
         self.__horizontal_reset_helper = ResetHelper()
         self.__vertical_reset_helper = ResetHelper()
         self.__horizontal_axis_monitor = NamedAxisMonitor.new(
