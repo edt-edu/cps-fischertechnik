@@ -22,10 +22,12 @@ _DEFAULT_PWM_VALUE = 100
 class Axis:
 
     @staticmethod
-    def from_parameters(parameters: AxisParameters) -> Axis:
+    def from_parameters(parameters: AxisParameters,
+                        name: str | None = None) -> Axis:
         """
         Create a new Encoder type axis based on the given parameters
         :param parameters: The parameters to configure the axis
+        :param name: A name to be used in debug messages
         :return: The created axis
         """
         tolerance = parameters.tolerance if parameters.tolerance is not None else 0
@@ -39,7 +41,8 @@ class Axis:
                     max_counter_value=parameters.max_counter_value,
                     pid_controller=pid_controller,
                     approach_control=approach_control,
-                    allowed_overshoots=parameters.allowed_overshoots)
+                    allowed_overshoots=parameters.allowed_overshoots,
+                    name=name)
 
     def __init__(self,
                  tolerance: int,
@@ -48,7 +51,8 @@ class Axis:
                  pwm_standard_speed: int = 100,
                  pid_controller: DiscretePIDController | None = None,
                  approach_control: ApproachParameters | None = None,
-                 allowed_overshoots: int | None = None):
+                 allowed_overshoots: int | None = None,
+                 name: str | None = None):
         """
         constructor creates ImpulseCounter object if necessary
         :param tolerance: How much tolerance the axis may have
@@ -58,6 +62,7 @@ class Axis:
         :param approach_control: How approach based control will be applied - will be ignored when a pid controller is used
         will not move to higher counter-values
         :param allowed_overshoots: How often the target value may be overshot before the movement will be aborted and the target is considered reached
+        :param name: A name to be used in debug messages
         """
         self._counter = Counter()
         self.__tolerance = tolerance
@@ -66,6 +71,7 @@ class Axis:
         self.__max_counter_value = max_counter_value
         self.__pid_controller = pid_controller
         self.__overshoot_tracker = _OvershootTracker(allowed_overshoots) if allowed_overshoots is not None else None
+        self.__name = name
 
         # current input state
         self.__at_ref_switch: bool = False
@@ -83,6 +89,9 @@ class Axis:
 
         # play values; those and the tolerances are fully ignored, when a pid controller is used.
         self.play = 8
+
+    def __debug(self, msg: str) -> None:
+        logging.debug(f"[{self.__name}]: {msg}" if self.__name is not None else msg)
 
     @property
     def counterValueCurrent(self):
@@ -127,8 +136,6 @@ class Axis:
         self.__at_ref_switch = at_end_pos
         self._counter_input = current_counter_input
 
-    # we might want to make this method non-static in the future
-    # noinspection PyMethodMayBeStatic
     def howtoCounterPos(self,
                         counterGoal: int,
                         counterCurrent: int,
@@ -145,7 +152,7 @@ class Axis:
         # "handle" overflow
         # assume overflow if counter greater than 4 million
         if counterGoal < counterCurrent - tolerance and counterCurrent > 4E6:
-            logging.debug('handled overflow')
+            self.__debug('handled overflow')
             return PlusMinusStop.PLUS
 
         if counterGoal < counterCurrent - tolerance:
@@ -234,7 +241,7 @@ class Axis:
         if tracker is None:
             return None
 
-        logging.debug(f"Checking for overshoot: ({counter_goal}, {direction}) -> {tracker}")
+        self.__debug(f"Checking for overshoot: ({counter_goal}, {direction}) -> {tracker}")
 
         target_changed = tracker.last_target != counter_goal
         if target_changed:
@@ -308,20 +315,20 @@ class Axis:
     def __set_output_values_for_target(self, counter_goal: int) -> bool:
         pid_controller = self.__pid_controller
         if pid_controller is not None:
-            logging.debug("Using PID controller")
+            self.__debug("Using PID controller")
             if counter_goal != pid_controller.target.get():
                 pid_controller.reset()
                 pid_controller.target.set(counter_goal)
 
-            logging.debug(f"PID processing: {self.counterValueCurrent} -> {counter_goal}")
+            self.__debug(f"PID processing: {self.counterValueCurrent} -> {counter_goal}")
             pwm = pid_controller.process(self.counterValueCurrent)
-            logging.debug(f"PID output: {pwm}")
+            self.__debug(f"PID output: {pwm}")
             self.__pwm_output = abs(pwm)
             self.__output_plus = pwm > 0
             self.__output_minus = pwm < 0
             # don't reset pid here since pid state might be useful for future iterations
             return pwm == 0
-        logging.debug("Using counter pos logic")
+        self.__debug("Using counter pos logic")
 
         counterPos = self.howtoCounterPos(counter_goal,
                                           self.counterValueCurrent,
@@ -443,7 +450,7 @@ class ImpulseCounterAxis(Axis):
 
         self.counterValueCurrent = self._counter.compute(self._counter_input,
                                                          direction)
-        logging.debug(self.counterValueCurrent)
+        self.__debug(f"currentCounterValue: {self.counterValueCurrent}")
 
         # impulse counters usually rely on the previous direction, which
         # might be nonsense in some edge cases
@@ -459,7 +466,7 @@ class ImpulseCounterAxis(Axis):
             return
 
         self.__first = False
-        logging.debug("Reset counter here here here here here here")
+        self.__debug("Reset counter here here here here here here")
         self.counterValueCurrent = 0
 
 
@@ -543,9 +550,13 @@ class _OvershootTracker:
     last_target: int | None = None
     last_direction: PlusMinusStop = PlusMinusStop.STOP
     overshoot_count: int = 0
+    debug_name: str | None = None
+
+    def __debug(self, msg: str) -> None:
+        logging.debug(f"[{self.debug_name}]: {msg}" if self.debug_name is not None else msg)
 
     def reset(self):
-        logging.debug("Resetting overshoot tracker")
+        self.__debug("Resetting")
         self.last_target = None
         self.last_direction = PlusMinusStop.STOP
         self.overshoot_count = 0
