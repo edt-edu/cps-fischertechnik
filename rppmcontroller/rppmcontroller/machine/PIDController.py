@@ -94,11 +94,14 @@ class DiscretePIDController(SignalProcessingBlock[int, int]):
     """A port exposing the target value to steer the controller"""
 
     @staticmethod
-    def from_parameters(parameters: PIDParameters) -> DiscretePIDController:
+    def from_parameters(parameters: PIDParameters,
+                        *,
+                        debug_name: str | None = None) -> DiscretePIDController:
         """
         Creates a new DiscretePIDController for pwm control from the given
         parameters.
         :param parameters: A PIDParameters instance
+        :param debug_name: A debug identifier to be used by the components in log messages
         :return: The created pid controller
         """
         return DiscretePIDController.for_pwm_control(
@@ -111,6 +114,7 @@ class DiscretePIDController(SignalProcessingBlock[int, int]):
             ki=parameters.ki,
             kd=parameters.kd,
             integral_limit=parameters.integral_limit,
+            debug_name=debug_name,
         )
 
     @staticmethod
@@ -123,7 +127,8 @@ class DiscretePIDController(SignalProcessingBlock[int, int]):
                         kp: float = 1,
                         ki: float = 0,
                         kd: float = 0,
-                        integral_limit: float | None = 25) -> DiscretePIDController:
+                        integral_limit: float | None = 25,
+                        debug_name: str | None = None) -> DiscretePIDController:
         """
         Creates a new DiscretePIDController suitable for PWM control.
 
@@ -156,6 +161,7 @@ class DiscretePIDController(SignalProcessingBlock[int, int]):
         :param kd: The derivative gain.
         :param integral_limit: Cap for the pid integral. Should be around
             25% max output.
+        :param debug_name: Debug identifier to be used by the components in log messages.
         :return: The discrete PID controller.
         """
         control_period_seconds = rppm_controller_delay * decimation_factor
@@ -170,7 +176,8 @@ class DiscretePIDController(SignalProcessingBlock[int, int]):
                             control_period_seconds,
                             error_deadband,
                             output_limit=output_limit,
-                            integral_limit=integral_limit)
+                            integral_limit=integral_limit,
+                            debug_name=debug_name)
         target_value_port = InPort[int](lambda: int(pid.target_value),
                                         lambda value: pid.set_target(value))
         dual_band_clamp = DualBandClamp(out_min=minimum_output,
@@ -363,7 +370,8 @@ class PIDController(SignalProcessingBlock[float, float]):
                  error_deadband: float,
                  *,
                  output_limit: float | None = None,
-                 integral_limit: float | None = None):
+                 integral_limit: float | None = None,
+                 debug_name: str | None = None):
         """
         Creates a new PID controller
         :param kp: Proportional gain
@@ -373,6 +381,7 @@ class PIDController(SignalProcessingBlock[float, float]):
         :param error_deadband: The minimum error to trigger a control action
         :param output_limit: The maximum the actuators can deliver - output will not be clamped regardless!
         :param integral_limit: The maximum integral value, by default, the same as the output limit
+        :param debug_name: The name to use in debug messages
         """
         self.__kp: float = kp
         self.__ki: float = ki
@@ -381,6 +390,7 @@ class PIDController(SignalProcessingBlock[float, float]):
         self.__error_deadband: float = error_deadband
         self.__output_limit: float | None = output_limit
         self.__integral_limit: float | None = integral_limit if integral_limit is not None else output_limit
+        self.__debug_name: str | None = debug_name
 
         self.__integral_term: float = 0
         """The stored integral value"""
@@ -388,6 +398,9 @@ class PIDController(SignalProcessingBlock[float, float]):
         """The previous processed input value"""
         self.target_value: float = 0
         """The desired value to reach"""
+
+    def __debug(self, msg: str) -> None:
+        logging.debug(f"[{self.__debug_name}] {msg}" if self.__debug_name is not None else msg)
 
     def set_target(self, value: float) -> None:
         self.target_value = value
@@ -409,7 +422,7 @@ class PIDController(SignalProcessingBlock[float, float]):
 
         # error
         error = self.target_value - value
-        logging.debug(f"error({error}) = target({self.target_value}) - value({value})")
+        self.__debug(f"error({error}) = target({self.target_value}) - value({value})")
 
         # error deadband
         if abs(error) <= self.__error_deadband:
@@ -423,7 +436,7 @@ class PIDController(SignalProcessingBlock[float, float]):
         # differential
         input_difference = value - self.__previous_input if self.__previous_input is not None else 0
         velocity = input_difference / self.__control_period_seconds
-        logging.debug(f"velocity: {velocity} steps/sec (derived from input difference of {input_difference})")
+        self.__debug(f"velocity: {velocity} steps/sec (derived from input difference of {input_difference})")
         self.__previous_input = value
         derivative_term = -self.__kd * velocity  # negative since we want to dampen -> add a velocity in the opposed direction
 
@@ -434,7 +447,7 @@ class PIDController(SignalProcessingBlock[float, float]):
 
         # anti-windup; freeze the integral if pushing over limit
         output = proportional_term + new_integral_term + derivative_term
-        logging.debug(f"o({output}) = p({proportional_term}) + i({new_integral_term}) + d({derivative_term})")
+        self.__debug(f"o({output}) = p({proportional_term}) + i({new_integral_term}) + d({derivative_term})")
 
         pushing_high = self.__output_limit is not None and output > self.__output_limit and error > 0
         pushing_low = self.__output_limit is not None and output < -self.__output_limit and error < 0
