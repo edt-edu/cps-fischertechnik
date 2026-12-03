@@ -94,11 +94,14 @@ class DiscretePIDController(SignalProcessingBlock[int, int]):
     """A port exposing the target value to steer the controller"""
 
     @staticmethod
-    def from_parameters(parameters: PIDParameters) -> DiscretePIDController:
+    def from_parameters(parameters: PIDParameters,
+                        *,
+                        debug_name: str | None = None) -> DiscretePIDController:
         """
         Creates a new DiscretePIDController for pwm control from the given
         parameters.
         :param parameters: A PIDParameters instance
+        :param debug_name: A debug identifier to be used by the components in log messages
         :return: The created pid controller
         """
         return DiscretePIDController.for_pwm_control(
@@ -111,6 +114,7 @@ class DiscretePIDController(SignalProcessingBlock[int, int]):
             ki=parameters.ki,
             kd=parameters.kd,
             integral_limit=parameters.integral_limit,
+            debug_name=debug_name,
         )
 
     @staticmethod
@@ -123,7 +127,8 @@ class DiscretePIDController(SignalProcessingBlock[int, int]):
                         kp: float = 1,
                         ki: float = 0,
                         kd: float = 0,
-                        integral_limit: float | None = 25) -> DiscretePIDController:
+                        integral_limit: float | None = 25,
+                        debug_name: str | None = None) -> DiscretePIDController:
         """
         Creates a new DiscretePIDController suitable for PWM control.
 
@@ -156,6 +161,7 @@ class DiscretePIDController(SignalProcessingBlock[int, int]):
         :param kd: The derivative gain.
         :param integral_limit: Cap for the pid integral. Should be around
             25% max output.
+        :param debug_name: Debug identifier to be used by the components in log messages.
         :return: The discrete PID controller.
         """
         control_period_seconds = rppm_controller_delay * decimation_factor
@@ -170,7 +176,8 @@ class DiscretePIDController(SignalProcessingBlock[int, int]):
                             control_period_seconds,
                             error_deadband,
                             output_limit=output_limit,
-                            integral_limit=integral_limit)
+                            integral_limit=integral_limit,
+                            debug_name=debug_name)
         target_value_port = InPort[int](lambda: int(pid.target_value),
                                         lambda value: pid.set_target(value))
         dual_band_clamp = DualBandClamp(out_min=minimum_output,
