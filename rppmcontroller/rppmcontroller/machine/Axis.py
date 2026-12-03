@@ -70,7 +70,8 @@ class Axis:
         self.__approach_control = approach_control
         self.__max_counter_value = max_counter_value
         self.__pid_controller = pid_controller
-        self.__overshoot_tracker = _OvershootTracker(allowed_overshoots) if allowed_overshoots is not None else None
+        self.__overshoot_tracker = _OvershootTracker(allowed_overshoots=allowed_overshoots,
+                                                     debug_name=name) if allowed_overshoots is not None else None
         self.__name = name
 
         # current input state
