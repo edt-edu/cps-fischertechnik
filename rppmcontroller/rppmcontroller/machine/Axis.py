@@ -236,6 +236,7 @@ class Axis:
 
         target_changed = tracker.last_target != counter_goal
         if target_changed:
+            logging.debug(f"[no overshoot] Target changed from {tracker.last_target} to {counter_goal}")
             tracker.reset()
             tracker.last_target = counter_goal
             return None
@@ -243,12 +244,14 @@ class Axis:
         tracked_direction = tracker.last_direction
         no_direction_change = tracked_direction == direction
         if no_direction_change:
+            logging.debug("[no overshoot] Direction didn't change")
             return None
 
         tracker.last_direction = direction
 
         if direction == PlusMinusStop.STOP or tracked_direction == PlusMinusStop.STOP:
             # starting or stopping movement is not an overshoot
+            logging.debug("[no overshoot] Starting or stopping movement")
             return None
 
         logging.warning(f"Detected overshoot of {self.counterValueCurrent - counter_goal} for direction {direction}")
