@@ -94,6 +94,9 @@ class Axis:
     def __debug(self, msg: str) -> None:
         logging.debug(f"[{self.__name}]: {msg}" if self.__name is not None else msg)
 
+    def __warn(self, msg: str) -> None:
+        logging.warning(f"[{self.__name}]: {msg}" if self.__name is not None else msg)
+
     @property
     def counterValueCurrent(self):
         return self._counter.counter
@@ -261,7 +264,7 @@ class Axis:
             # starting or stopping movement is not an overshoot
             return None
 
-        logging.warning(f"Detected overshoot of {self.counterValueCurrent - counter_goal} for direction {direction}")
+        self.__warn(f"Detected overshoot of {self.counterValueCurrent - counter_goal} for direction {direction}")
         tracker.overshoot_count += 1
 
         limit = tracker.allowed_overshoots
@@ -299,7 +302,7 @@ class Axis:
         moving_towards_ref_switch = self.outputminus
         if is_at_ref_switch and moving_towards_ref_switch:
             self.reset_direction(reason="moving beyond ref-switch")
-            logging.warning("Prevented moving beyond ref-switch")
+            self.__warn("Prevented moving beyond ref-switch")
             return True
 
         # extra check to make sure we are not moving further beyond the
@@ -308,7 +311,7 @@ class Axis:
         moving_towards_greater_counter_values = self.outputplus
         if max_counter_value_exceeded and moving_towards_greater_counter_values:
             self.reset_direction(reason="moving beyond max counter value")
-            logging.warning("Prevented moving beyond max counter value")
+            self.__warn("Prevented moving beyond max counter value")
             return True
 
         return False
