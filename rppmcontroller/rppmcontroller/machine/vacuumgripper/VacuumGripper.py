@@ -637,9 +637,9 @@ class VacuumGripper(Machine, TransitioningMachine[VacuumGripperConfig]):
         self.vacuumActCompressorOn = False
         self.vacuumActValve = False
 
-        self.__axisVertical.reset_direction()
-        self.__axisArm.reset_direction()
-        self.__axisRot.reset_direction()
+        self.__axisVertical.reset_direction(reason="stop cycle step")
+        self.__axisArm.reset_direction(reason="stop cycle step")
+        self.__axisRot.reset_direction(reason="stop cycle step")
 
         self.pwmHorizontal = self.parameters.pwm_standard_speed
         self.pwmRotational = self.parameters.pwm_standard_speed
