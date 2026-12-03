@@ -33,7 +33,8 @@ class Axis:
         tolerance = parameters.tolerance if parameters.tolerance is not None else 0
         pid_parameters = parameters.control_parameters if isinstance(parameters.control_parameters,
                                                                      PIDParameters) else None
-        pid_controller = DiscretePIDController.from_parameters(pid_parameters) if pid_parameters is not None else None
+        pid_controller = DiscretePIDController.from_parameters(pid_parameters,
+                                                               debug_name=name) if pid_parameters is not None else None
         approach_control = parameters.control_parameters if isinstance(
             parameters.control_parameters,
             ApproachParameters) else None
