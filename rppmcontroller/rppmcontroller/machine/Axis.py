@@ -250,7 +250,7 @@ class Axis:
             # we're not overshooting when we're not moving
             return None
 
-        logging.warning(f"Detected overshoot of {self.counterValueCurrent - counter_goal}")
+        logging.warning(f"Detected overshoot of {self.counterValueCurrent - counter_goal} for direction {direction}")
         tracker.overshoot_count += 1
 
         limit = tracker.allowed_overshoots
