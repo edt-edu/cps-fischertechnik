@@ -314,26 +314,29 @@ class Axis:
         return False
 
     def __set_output_values_for_target(self, counter_goal: int) -> bool:
+        """
+        Set the output values to reach the given counter goal
+        :param counter_goal: A counter goal to reach
+        :return: True when the counter goal is reached
+        """
         pid_controller = self.__pid_controller
         if pid_controller is not None:
-            self.__debug("Using PID controller")
             if counter_goal != pid_controller.target.get():
                 pid_controller.reset()
                 pid_controller.target.set(counter_goal)
 
-            self.__debug(f"PID processing: {self.counterValueCurrent} -> {counter_goal}")
             pwm = pid_controller.process(self.counterValueCurrent)
-            self.__debug(f"PID output: {pwm}")
+            self.__debug(f"[PID] processing: {self.counterValueCurrent} -> {counter_goal} ... pwm={pwm}")
             self.__pwm_output = abs(pwm)
             self.__output_plus = pwm > 0
             self.__output_minus = pwm < 0
             # don't reset pid here since pid state might be useful for future iterations
             return pwm == 0
-        self.__debug("Using counter pos logic")
 
         counterPos = self.howtoCounterPos(counter_goal,
                                           self.counterValueCurrent,
                                           self.tolerance)
+        self.__debug(f"[CounterPos] processing: {self.counterValueCurrent} -> {counter_goal} (+-{self.tolerance}) ... dir={counterPos}")
         self.__output_plus = counterPos is PlusMinusStop.PLUS
         self.__output_minus = counterPos is PlusMinusStop.MINUS
         self.__pwm_output = self.get_pwm_speed_to_approach(AxisConfig.to_counter_goal(
