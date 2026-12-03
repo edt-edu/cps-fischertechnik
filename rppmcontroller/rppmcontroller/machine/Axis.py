@@ -240,14 +240,15 @@ class Axis:
             tracker.last_target = counter_goal
             return None
 
-        no_direction_change = tracker.last_direction == direction
+        tracked_direction = tracker.last_direction
+        no_direction_change = tracked_direction == direction
         if no_direction_change:
             return None
 
         tracker.last_direction = direction
 
-        if direction == PlusMinusStop.STOP:
-            # we're not overshooting when we're not moving
+        if direction == PlusMinusStop.STOP or tracked_direction == PlusMinusStop.STOP:
+            # starting or stopping movement is not an overshoot
             return None
 
         logging.warning(f"Detected overshoot of {self.counterValueCurrent - counter_goal} for direction {direction}")
