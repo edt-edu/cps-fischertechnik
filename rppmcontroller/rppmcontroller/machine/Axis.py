@@ -215,11 +215,11 @@ class Axis:
         if target.end_position or counter_goal <= 0:
             target_reached = self.go_to_ref_switch()
             direction = self.calculate_direction()
-            self._reset_overshoot_tracker()
+            self._reset_overshoot_tracker(reason="going to ref-switch")
             return AimFeedback(target_reached, direction)
 
         if error := self.goal_would_exceed_max_counter_value(counter_goal):
-            self._reset_overshoot_tracker()
+            self._reset_overshoot_tracker(reason="max counter value exceeded")
             return AimFeedback(target_reached=False,
                                direction=PlusMinusStop.STOP,
                                out_of_reach_error=error)
@@ -228,7 +228,7 @@ class Axis:
         direction = self.calculate_direction()
 
         if error := self._detect_overshoot(counter_goal, direction):
-            self._reset_overshoot_tracker()
+            self._reset_overshoot_tracker(reason="overshoot detected")
             return AimFeedback(target_reached=False,
                                direction=PlusMinusStop.STOP,
                                overshoot_limit_exceeded_error=error)
@@ -246,7 +246,7 @@ class Axis:
 
         target_changed = tracker.last_target != counter_goal
         if target_changed:
-            tracker.reset()
+            tracker.reset(reason="target changed")
             tracker.last_target = counter_goal
             return None
 
@@ -271,9 +271,9 @@ class Axis:
 
         return OvershootLimitExceededError(limit)
 
-    def _reset_overshoot_tracker(self):
+    def _reset_overshoot_tracker(self, *, reason: str | None = None):
         if self.__overshoot_tracker is not None:
-            self.__overshoot_tracker.reset()
+            self.__overshoot_tracker.reset(reason=reason)
 
     def _go_to_positive_counter_value(self, counter_goal: int) -> bool:
         """
@@ -298,7 +298,7 @@ class Axis:
         is_at_ref_switch = self.__at_ref_switch
         moving_towards_ref_switch = self.outputminus
         if is_at_ref_switch and moving_towards_ref_switch:
-            self.reset_direction()
+            self.reset_direction(reason="moving beyond ref-switch")
             logging.warning("Prevented moving beyond ref-switch")
             return True
 
@@ -307,7 +307,7 @@ class Axis:
         max_counter_value_exceeded = self.__max_counter_value is not None and self._counter.counter > self.__max_counter_value
         moving_towards_greater_counter_values = self.outputplus
         if max_counter_value_exceeded and moving_towards_greater_counter_values:
-            self.reset_direction()
+            self.reset_direction(reason="moving beyond max counter value")
             logging.warning("Prevented moving beyond max counter value")
             return True
 
@@ -346,7 +346,7 @@ class Axis:
         :return: Whether the reference switch is reached
         """
         if self.__at_ref_switch:
-            self.reset_direction()
+            self.reset_direction(reason="reached ref-switch")
             return True
 
         # update outputs
@@ -411,11 +411,11 @@ class Axis:
 
         return self.__standard_speed
 
-    def reset_direction(self) -> None:
+    def reset_direction(self, *, reason: str | None = None) -> None:
         self.__output_minus = False
         self.__output_plus = False
         self.__pwm_output = self.__standard_speed
-        self._reset_overshoot_tracker()
+        self._reset_overshoot_tracker(reason="Resetting direction" f": {reason}" if reason is not None else "")
 
         if self.__pid_controller is not None:
             self.__pid_controller.reset()
@@ -556,8 +556,8 @@ class _OvershootTracker:
     def __debug(self, msg: str) -> None:
         logging.debug(f"[{self.debug_name}]: {msg}" if self.debug_name is not None else msg)
 
-    def reset(self):
-        self.__debug("Resetting overshoot tracker")
+    def reset(self, *, reason: str | None = None):
+        self.__debug("Resetting overshoot tracker" f": {reason}" if reason is not None else "")
         self.last_target = None
         self.last_direction = PlusMinusStop.STOP
         self.overshoot_count = 0

@@ -612,8 +612,8 @@ class HighBay(Machine, TransitioningMachine[HighBayConfig]):
         self.highbayActCantileverForward = False
         self.highbayActCantileverBackward = False
 
-        self.__axisVertical.reset_direction()
-        self.__axisHorizontal.reset_direction()
+        self.__axisVertical.reset_direction(reason="stop cycle step")
+        self.__axisHorizontal.reset_direction(reason="stop cycle step")
 
         self.stop_runners()
 
