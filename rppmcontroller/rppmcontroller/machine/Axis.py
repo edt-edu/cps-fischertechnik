@@ -65,7 +65,7 @@ class Axis:
         self.__approach_control = approach_control
         self.__max_counter_value = max_counter_value
         self.__pid_controller = pid_controller
-        self.__overshoot_tracker = _OverShootTracker(allowed_overshoots) if allowed_overshoots is not None else None
+        self.__overshoot_tracker = _OvershootTracker(allowed_overshoots) if allowed_overshoots is not None else None
 
         # current input state
         self.__at_ref_switch: bool = False
@@ -234,9 +234,10 @@ class Axis:
         if tracker is None:
             return None
 
+        logging.debug(f"Checking for overshoot: ({counter_goal}, {direction}) -> {tracker}")
+
         target_changed = tracker.last_target != counter_goal
         if target_changed:
-            logging.debug(f"[no overshoot] Target changed from {tracker.last_target} to {counter_goal}")
             tracker.reset()
             tracker.last_target = counter_goal
             return None
@@ -244,14 +245,12 @@ class Axis:
         tracked_direction = tracker.last_direction
         no_direction_change = tracked_direction == direction
         if no_direction_change:
-            logging.debug("[no overshoot] Direction didn't change")
             return None
 
         tracker.last_direction = direction
 
         if direction == PlusMinusStop.STOP or tracked_direction == PlusMinusStop.STOP:
             # starting or stopping movement is not an overshoot
-            logging.debug("[no overshoot] Starting or stopping movement")
             return None
 
         logging.warning(f"Detected overshoot of {self.counterValueCurrent - counter_goal} for direction {direction}")
@@ -408,6 +407,7 @@ class Axis:
         self.__output_minus = False
         self.__output_plus = False
         self.__pwm_output = self.__standard_speed
+        self._reset_overshoot_tracker()
 
         if self.__pid_controller is not None:
             self.__pid_controller.reset()
@@ -538,13 +538,21 @@ class OvershootLimitExceededError(AxisError):
 
 
 @dataclass
-class _OverShootTracker:
+class _OvershootTracker:
     allowed_overshoots: int
     last_target: int | None = None
     last_direction: PlusMinusStop = PlusMinusStop.STOP
     overshoot_count: int = 0
 
     def reset(self):
+        logging.debug("Resetting overshoot tracker")
         self.last_target = None
         self.last_direction = PlusMinusStop.STOP
         self.overshoot_count = 0
+
+    def __repr__(self) -> str:
+        return (
+            f"_OvershootTracker(allowed_overshoots={self.allowed_overshoots}, "
+            f"last_target={self.last_target}, "
+            f"last_direction={self.last_direction}, "
+            f"overshoot_count={self.overshoot_count})")
