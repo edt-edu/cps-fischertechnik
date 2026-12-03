@@ -557,7 +557,7 @@ class _OvershootTracker:
         logging.debug(f"[{self.debug_name}]: {msg}" if self.debug_name is not None else msg)
 
     def reset(self):
-        self.__debug("Resetting")
+        self.__debug("Resetting overshoot tracker")
         self.last_target = None
         self.last_direction = PlusMinusStop.STOP
         self.overshoot_count = 0
