@@ -92,10 +92,10 @@ class Axis:
         # play values; those and the tolerances are fully ignored, when a pid controller is used.
         self.play = 8
 
-    def __debug(self, msg: str) -> None:
+    def _debug(self, msg: str) -> None:
         logging.debug(f"[{self.__name}]: {msg}" if self.__name is not None else msg)
 
-    def __warn(self, msg: str) -> None:
+    def _warn(self, msg: str) -> None:
         logging.warning(f"[{self.__name}]: {msg}" if self.__name is not None else msg)
 
     @property
@@ -157,7 +157,7 @@ class Axis:
         # "handle" overflow
         # assume overflow if counter greater than 4 million
         if counterGoal < counterCurrent - tolerance and counterCurrent > 4E6:
-            self.__debug('handled overflow')
+            self._debug('handled overflow')
             return PlusMinusStop.PLUS
 
         if counterGoal < counterCurrent - tolerance:
@@ -246,12 +246,13 @@ class Axis:
         if tracker is None:
             return None
 
-        self.__debug(f"Checking for overshoot: ({counter_goal}, {direction}) -> {tracker}")
+        self._debug(f"Checking for overshoot: ({counter_goal}, {direction}) -> {tracker}")
 
         target_changed = tracker.last_target != counter_goal
         if target_changed:
             tracker.reset(reason="target changed")
             tracker.last_target = counter_goal
+            tracker.last_direction = direction
             return None
 
         tracked_direction = tracker.last_direction
@@ -265,7 +266,7 @@ class Axis:
             # starting or stopping movement is not an overshoot
             return None
 
-        self.__warn(f"Detected overshoot of {self.counterValueCurrent - counter_goal} for direction {direction}")
+        self._warn(f"Detected overshoot of {self.counterValueCurrent - counter_goal} for direction {direction}")
         tracker.overshoot_count += 1
 
         limit = tracker.allowed_overshoots
@@ -303,7 +304,7 @@ class Axis:
         moving_towards_ref_switch = self.outputminus
         if is_at_ref_switch and moving_towards_ref_switch:
             self.reset_direction(reason="moving beyond ref-switch")
-            self.__warn("Prevented moving beyond ref-switch")
+            self._warn("Prevented moving beyond ref-switch")
             return True
 
         # extra check to make sure we are not moving further beyond the
@@ -312,7 +313,7 @@ class Axis:
         moving_towards_greater_counter_values = self.outputplus
         if max_counter_value_exceeded and moving_towards_greater_counter_values:
             self.reset_direction(reason="moving beyond max counter value")
-            self.__warn("Prevented moving beyond max counter value")
+            self._warn("Prevented moving beyond max counter value")
             return True
 
         return False
@@ -330,7 +331,7 @@ class Axis:
                 pid_controller.target.set(counter_goal)
 
             pwm = pid_controller.process(self.counterValueCurrent)
-            self.__debug(f"[PID] processing: {self.counterValueCurrent} -> {counter_goal} ... pwm={pwm}")
+            self._debug(f"[PID] processing: {self.counterValueCurrent} -> {counter_goal} ... pwm={pwm}")
             self.__pwm_output = abs(pwm)
             self.__output_plus = pwm > 0
             self.__output_minus = pwm < 0
@@ -340,7 +341,7 @@ class Axis:
         counterPos = self.howtoCounterPos(counter_goal,
                                           self.counterValueCurrent,
                                           self.tolerance)
-        self.__debug(f"[CounterPos] processing: {self.counterValueCurrent} -> {counter_goal} (+-{self.tolerance}) ... dir={counterPos}")
+        self._debug(f"[CounterPos] processing: {self.counterValueCurrent} -> {counter_goal} (+-{self.tolerance}) ... dir={counterPos}")
         self.__output_plus = counterPos is PlusMinusStop.PLUS
         self.__output_minus = counterPos is PlusMinusStop.MINUS
         self.__pwm_output = self.get_pwm_speed_to_approach(AxisConfig.to_counter_goal(
@@ -458,7 +459,7 @@ class ImpulseCounterAxis(Axis):
 
         self.counterValueCurrent = self._counter.compute(self._counter_input,
                                                          direction)
-        self.__debug(f"currentCounterValue: {self.counterValueCurrent}")
+        self._debug(f"currentCounterValue: {self.counterValueCurrent}")
 
         # impulse counters usually rely on the previous direction, which
         # might be nonsense in some edge cases
@@ -474,7 +475,7 @@ class ImpulseCounterAxis(Axis):
             return
 
         self.__first = False
-        self.__debug("Reset counter here here here here here here")
+        self._debug("Reset counter here here here here here here")
         self.counterValueCurrent = 0
 
 
