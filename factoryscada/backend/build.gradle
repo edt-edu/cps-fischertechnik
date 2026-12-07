@@ -1,3 +1,15 @@
+buildscript {
+  dependencies {
+    constraints {
+      //pin transitive dependencies of sysml-mission-generator since those require Java 25 since 07.12.2026 and we are still on Java 21
+      classpath('org.eclipse.jdt:org.eclipse.jdt.core') { version { strictly '3.47.0' } }
+      classpath('org.eclipse.jdt:org.eclipse.jdt.launching') { version { strictly '3.24.300' } }
+      classpath('org.eclipse.platform:org.eclipse.core.resources') { version { strictly '3.24.100' } }
+      classpath('org.eclipse.platform:org.eclipse.core.filesystem') { version { strictly '1.11.500' } }
+    }
+  }
+}
+
 plugins {
     id 'java'
     id 'maven-publish'
@@ -65,18 +77,6 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'io.projectreactor:reactor-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-}
-
-buildScript {
-  dependencies {
-    constraints {
-      //pin transitive dependencies of sysml-mission-runtime since those require Java 25 since 07.12.2025 and we are still on Java 21
-      classpath('org.eclipse.jdt:org.eclipse.jdt.core') { version { strictly '3.47.0' } }
-      classpath('org.eclipse.jdt:org.eclipse.jdt.launching') { version { strictly '3.24.300' } }
-      classpath('org.eclipse.platform:org.eclipse.core.resources') { version { strictly '3.24.100' } }
-      classpath('org.eclipse.platform:org.eclipse.core.filesystem') { version { strictly '1.11.500' } }
-    }
-  }
 }
 
 sysmlGenerator {
