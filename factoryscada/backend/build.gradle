@@ -67,6 +67,18 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+buildScript {
+  dependencies {
+    constraints {
+      //pin transitive dependencies of sysml-mission-runtime since those require Java 25 since 07.12.2025 and we are still on Java 21
+      classpath('org.eclipse.jdt:org.eclipse.jdt.core') { version { strictly '3.47.0' } }
+      classpath('org.eclipse.jdt:org.eclipse.jdt.launching') { version { strictly '3.24.300' } }
+      classpath('org.eclipse.platform:org.eclipse.core.resources') { version { strictly '3.24.100' } }
+      classpath('org.eclipse.platform:org.eclipse.core.filesystem') { version { strictly '1.11.500' } }
+    }
+  }
+}
+
 sysmlGenerator {
     inputFiles = files(	'../../sysml-mission-generator/missions-design-models/common/common_def.sysml',
             '../../sysml-mission-generator/missions-design-models/zones/zones_def.sysml',
@@ -112,7 +124,7 @@ publishing {
 
         }
     }
-    
+
     repositories {
         maven {
             name = "GitHubPackages"
