@@ -7,9 +7,8 @@ plugins {
 }
 
 dependencies {
-    implementation project(':factoryscada-core')
-    // required by the code produced by the sysml-mission-generator
-    implementation 'fr.inria.mbdo.mission:sysml-mission-runtime:1.1.0-SNAPSHOT'
+    // the core, plus sysml-mission-runtime required by the code produced by the sysml-mission-generator
+    implementation project(':factoryscada-sysml-mission-support')
 }
 
 def sysmlModels = rootProject.file('../../sysml-mission-generator/missions-design-models')

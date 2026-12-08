@@ -17,10 +17,32 @@ dependencies {
     implementation 'com.fasterxml.jackson.module:jackson-module-jsonSchema:2.15.3'
     implementation 'io.github.classgraph:classgraph:4.8.174'
     implementation 'org.mapstruct:mapstruct:1.6.1'
-    // TODO(#230): removed once the mission extension SPI no longer exposes runtime types
-    implementation 'fr.inria.mbdo.mission:sysml-mission-runtime:1.1.0-SNAPSHOT'
     runtimeOnly 'com.h2database:h2'
     testImplementation 'io.projectreactor:reactor-test'
+}
+
+// The core must stay independent from the SysML mission tooling (sysml-mission-runtime, generated code):
+// SysML missions are plugged in through factoryscada-sysml-mission-support.
+def checkNoSysmlMissionDependency = tasks.register('checkNoSysmlMissionDependency') {
+    group = 'verification'
+    description = 'Fails if a fr.inria.mbdo.mission artifact is on the runtime classpath of the core.'
+    def runtimeClasspath = configurations.runtimeClasspath
+    doLast {
+        def forbidden = runtimeClasspath.incoming.resolutionResult.allComponents
+                .collect { it.moduleVersion }
+                .findAll { it != null && it.group.startsWith('fr.inria.mbdo.mission') }
+        if (!forbidden.isEmpty()) {
+            throw new GradleException("factoryscada-core must not depend on the SysML mission tooling: ${forbidden}")
+        }
+    }
+}
+// the context tests start the docgen runners, which write docgen/ relative to the working directory
+tasks.named('test') {
+    workingDir = rootProject.projectDir
+}
+
+tasks.named('check') {
+    dependsOn checkNoSysmlMissionDependency
 }
 
 publishing {

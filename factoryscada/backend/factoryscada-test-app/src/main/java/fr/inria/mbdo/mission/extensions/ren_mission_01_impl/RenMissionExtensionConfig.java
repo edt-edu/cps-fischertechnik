@@ -24,9 +24,6 @@ import fr.inria.mbdo.mission.extensions.ren_mission_01_impl.adapters.*;
 import fr.inria.mbdo.mission.extensions.ren_mission_01_impl.adapters.actions.*;
 import fr.inria.mbdo.mission.runtime.api.AbstractMachineAdapter;
 import fr.inria.mbdo.mission.runtime.api.AbstractMissionStrategy;
-import fr.inria.mbdo.mission.runtime.config.FactoryMissionExtension;
-import fr.inria.mbdo.mission.runtime.config.MachineMissionBinding;
-import fr.inria.mbdo.mission.runtime.config.MissionExtensionConfig;
 import io.github.mbdo.factoryscada.core.AbstractMachine;
 import io.github.mbdo.factoryscada.core.MqttMessageRouter;
 import io.github.mbdo.factoryscada.domains.conveyorbelt.ConveyorBeltMachine;
@@ -34,6 +31,12 @@ import io.github.mbdo.factoryscada.domains.highbaywarehouse.HighBayWarehouseMach
 import io.github.mbdo.factoryscada.domains.multiprocessingstation.MultiProcessingStationMachine;
 import io.github.mbdo.factoryscada.domains.sortingline.SortingLineMachine;
 import io.github.mbdo.factoryscada.domains.vacuumgripper.VacuumGripperMachine;
+import io.github.mbdo.factoryscada.mission.extension.FactoryMissionExtension;
+import io.github.mbdo.factoryscada.mission.extension.MachineMission;
+import io.github.mbdo.factoryscada.mission.extension.MachineMissionBinding;
+import io.github.mbdo.factoryscada.mission.extension.MissionExtensionConfig;
+import io.github.mbdo.factoryscada.mission.sysml.AbstractSysmlMissionExtensionConfig;
+import io.github.mbdo.factoryscada.mission.sysml.SysmlMachineMission;
 import io.github.mbdo.factoryscada.service.MachineNameMappingService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,7 +48,7 @@ import java.util.Map;
 
 @Slf4j
 @Configuration
-public class RenMissionExtensionConfig implements MissionExtensionConfig {
+public class RenMissionExtensionConfig extends AbstractSysmlMissionExtensionConfig {
 
     private final MqttMessageRouter mqttRouter;
     private final MachineNameMappingService machineNameMapping;
@@ -87,7 +90,7 @@ public class RenMissionExtensionConfig implements MissionExtensionConfig {
     }
 
     @Override
-    public List<AbstractMissionStrategy> getMachineMissions() {
+    protected List<AbstractMissionStrategy> getMissionStrategies() {
         return machineMissions;
     }
 
@@ -160,9 +163,9 @@ public class RenMissionExtensionConfig implements MissionExtensionConfig {
                     "ZoneMissionDeadCB", "ZoneMissionMPSNominal")));
     }
 
-    private List<AbstractMissionStrategy> missionsNamed(String... names) {
+    private List<MachineMission> missionsNamed(String... names) {
         List<String> wanted = List.of(names);
-        return machineMissions.stream().filter(m -> wanted.contains(m.getName())).toList();
+        return SysmlMachineMission.of(machineMissions.stream().filter(m -> wanted.contains(m.getName())).toList());
     }
 
     @Override

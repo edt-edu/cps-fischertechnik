@@ -2,7 +2,6 @@ package io.github.mbdo.factoryscada.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import fr.inria.mbdo.mission.runtime.config.MissionExtensionConfig;
 import io.github.mbdo.factoryscada.core.AbstractMachine;
 import io.github.mbdo.factoryscada.core.CommandFeedbackDTO;
 import io.github.mbdo.factoryscada.domain.CommandStatus;
@@ -13,6 +12,8 @@ import io.github.mbdo.factoryscada.domains.mission.dsl.dtos.FactoryMissionsParal
 import io.github.mbdo.factoryscada.domains.mission.dsl.dtos.MissionParallelized_dto;
 import io.github.mbdo.factoryscada.domains.mission.dsl.dtos.Node_dto;
 import io.github.mbdo.factoryscada.frontend.WebSocketPublisher;
+import io.github.mbdo.factoryscada.mission.extension.EmptyMissionExtensionConfig;
+import io.github.mbdo.factoryscada.mission.extension.MissionExtensionConfig;
 import io.github.mbdo.factoryscada.mission.dsl.visitor.ExecuterVisitor;
 import io.github.mbdo.factoryscada.mission.dsl.visitor.InitializerVisitor;
 import io.github.mbdo.factoryscada.mqtt.MqttConfig;
@@ -28,6 +29,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.validation.Valid;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -95,7 +97,8 @@ public class FactoryScada {
     public FactoryScada(FactoryScadaConfigurationProvider factoryScadaConfigurationProvider, FactoryMissionsParallelizedProvider missionsParallelizedProvider, SimpMessagingTemplate template, AppEnvironment appEnvironment,
                         ApplicationContext applicationContext, WebSocketPublisher webSocketPublisher,
                         @Value("${log.limit:500}") int logLimit, MqttConfig mqttConfig, MqttPublisherService rawMqttOutboundGateway,
-                        MqttInboundRouterService mqttInboundRouterService, MissionExtensionConfig missionExtensionConfig) {
+                        MqttInboundRouterService mqttInboundRouterService,
+                        ObjectProvider<MissionExtensionConfig> missionExtensionConfig) {
         this.factoryScadaConfigurationProvider = factoryScadaConfigurationProvider;
         this.missionsParallelizedProvider = missionsParallelizedProvider;
         this.applicationContext = applicationContext;
@@ -111,7 +114,9 @@ public class FactoryScada {
         this.commandPlaceholder = commandPlaceholder();
         this.logLimit = logLimit;
         this.frontendLogsList = new BoundedLogBuffer<>(logLimit);
-        this.missionExtensionConfig = missionExtensionConfig.withMachineMapping(this.factoryScadaInstance.machines());
+        // the application may provide no mission extension (e.g. factoryscada-minimal-app)
+        this.missionExtensionConfig = missionExtensionConfig.getIfAvailable(EmptyMissionExtensionConfig::new)
+            .withMachineMapping(this.factoryScadaInstance.machines());
 
         // Initialization and validation of mission graph
         FactoryMissionsParallelized_dto missionsParallelized_dto = missionsParallelizedProvider.getMissionsParallelized();

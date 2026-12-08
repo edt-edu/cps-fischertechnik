@@ -60,7 +60,7 @@ public class RestDocGenerator implements ApplicationRunner {
     @Autowired
     private ApplicationContext context;
 
-    @Value("${spring.application.name}")
+    @Value("${spring.application.name:factoryscada}")
     private String applicationName;
 
     /** A REST endpoint: a handler method with its resolved HTTP methods and full path */

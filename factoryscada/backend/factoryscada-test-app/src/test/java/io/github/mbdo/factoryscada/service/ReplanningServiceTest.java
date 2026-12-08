@@ -9,9 +9,6 @@ import fr.inria.mbdo.mission.extensions.ren_mission_01_impl.adapters.ZoneAdapter
 import fr.inria.mbdo.mission.extensions.ren_mission_01_impl.adapters.actions.VacuumGripper2NominalMissionActionsImpl;
 import fr.inria.mbdo.mission.extensions.ren_mission_01_impl.adapters.actions.ZoneMissionCBNominalActionsImpl;
 import fr.inria.mbdo.mission.runtime.api.AbstractMissionStrategy;
-import fr.inria.mbdo.mission.runtime.config.FactoryMissionExtension;
-import fr.inria.mbdo.mission.runtime.config.MachineMissionBinding;
-import fr.inria.mbdo.mission.runtime.config.MissionExtensionConfig;
 import io.github.mbdo.factoryscada.core.AbstractMachine;
 import io.github.mbdo.factoryscada.core.MqttMessageRouter;
 import io.github.mbdo.factoryscada.core.dtos.Parameter;
@@ -26,6 +23,10 @@ import io.github.mbdo.factoryscada.frontend.dto.replanning.MissionChangeDTO;
 import io.github.mbdo.factoryscada.frontend.dto.replanning.MissionStateMismatchException;
 import io.github.mbdo.factoryscada.frontend.dto.replanning.MissionSwapRequestDTO;
 import io.github.mbdo.factoryscada.frontend.dto.replanning.ReplanningMachineDTO;
+import io.github.mbdo.factoryscada.mission.extension.FactoryMissionExtension;
+import io.github.mbdo.factoryscada.mission.extension.MachineMissionBinding;
+import io.github.mbdo.factoryscada.mission.extension.MissionExtensionConfig;
+import io.github.mbdo.factoryscada.mission.sysml.AbstractSysmlMissionExtensionConfig;
 import io.github.mbdo.factoryscada.socket.Protocol;
 import io.github.mbdo.factoryscada.utilities.CommandIdGenerator;
 import org.junit.jupiter.api.BeforeEach;
@@ -340,9 +341,16 @@ class ReplanningServiceTest {
         return service.swapMission(new MissionSwapRequestDTO(VGR2, mission, state, null, null));
     }
 
-    private record FixedConfig(List<AbstractMissionStrategy> missions, List<MachineMissionBinding> bindings)
-        implements MissionExtensionConfig {
-        @Override public List<AbstractMissionStrategy> getMachineMissions() { return missions; }
+    private static final class FixedConfig extends AbstractSysmlMissionExtensionConfig {
+        private final List<AbstractMissionStrategy> missions;
+        private final List<MachineMissionBinding> bindings;
+
+        FixedConfig(List<AbstractMissionStrategy> missions, List<MachineMissionBinding> bindings) {
+            this.missions = missions;
+            this.bindings = bindings;
+        }
+
+        @Override protected List<AbstractMissionStrategy> getMissionStrategies() { return missions; }
         @Override public List<FactoryMissionExtension> getFactoryMissions() { return List.of(); }
         @Override public List<MachineMissionBinding> getMachineMissionBindings() { return bindings; }
         @Override public List<String> missionMachinesLogicalNames() { return List.of(); }

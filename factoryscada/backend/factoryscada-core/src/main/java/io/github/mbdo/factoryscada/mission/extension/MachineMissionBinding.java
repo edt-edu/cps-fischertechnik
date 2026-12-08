@@ -1,4 +1,4 @@
-package fr.inria.mbdo.mission.runtime.config;
+package io.github.mbdo.factoryscada.mission.extension;
 
 import java.util.List;
 
@@ -9,7 +9,7 @@ import java.util.List;
  * The runtime uses these bindings to determine which missions are valid for a
  * given machine, and to expose them in the UI for operator selection.
  *
- * <h2>Current bindings (ren_mission_01 platform)</h2>
+ * <h2>Example: bindings of the ren_mission_01 platform (factoryscada-test-app)</h2>
  * <table>
  * <tr>
  * <th>Machine Name</th>

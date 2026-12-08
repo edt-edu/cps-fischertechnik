@@ -1,15 +1,15 @@
 package io.github.mbdo.factoryscada.service;
 
-import fr.inria.mbdo.mission.runtime.api.AbstractMissionStrategy;
-import fr.inria.mbdo.mission.runtime.api.MachineAdapter;
-import fr.inria.mbdo.mission.runtime.config.FactoryMissionExtension;
-import fr.inria.mbdo.mission.runtime.config.MachineMissionBinding;
-import fr.inria.mbdo.mission.runtime.config.MissionExtensionConfig;
+import io.github.mbdo.factoryscada.mission.extension.FactoryMissionExtension;
+import io.github.mbdo.factoryscada.mission.extension.MachineMission;
+import io.github.mbdo.factoryscada.mission.extension.MachineMissionBinding;
+import io.github.mbdo.factoryscada.mission.extension.MissionExtensionConfig;
 import io.github.mbdo.factoryscada.frontend.dto.*;
 import io.github.mbdo.factoryscada.frontend.dto.replanning.MissionChangeDTO;
 import io.github.mbdo.factoryscada.frontend.dto.replanning.MissionStateMismatchException;
 import io.github.mbdo.factoryscada.utilities.BoundedLogBuffer;
 import io.github.mbdo.factoryscada.frontend.WebSocketPublisher;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -20,10 +20,11 @@ import java.util.concurrent.ConcurrentHashMap;
 public class MissionExtensionService {
 
     private final Map<String, FactoryMissionExtension> availableFactoryMissions;
-    private final Map<String, AbstractMissionStrategy> availableMachineMissions;
-    private final Map<String, AbstractMissionStrategy> activeMachineMissions = new ConcurrentHashMap<>();
+    private final Map<String, MachineMission> availableMachineMissions;
+    private final Map<String, MachineMission> activeMachineMissions = new ConcurrentHashMap<>();
     private final Map<String, BoundedLogBuffer<String>> missionLogBuffers;
     private final Map<String, MachineMissionBinding> machineBindings = new LinkedHashMap<>();
+    private final MissionExtensionConfig missionExtensionConfig;
     private final WebSocketPublisher webSocketPublisher;
     private String activeFactoryMissionName;
 
@@ -39,8 +40,17 @@ public class MissionExtensionService {
     private record Running(String mission, String state) {
     }
 
+    /**
+     * Uses the mission extension configuration of {@link FactoryScada}, once mapped to its machines.
+     */
+    @Autowired
+    public MissionExtensionService(FactoryScada factoryScada, WebSocketPublisher webSocketPublisher) {
+        this(factoryScada.getMissionExtensionConfig(), webSocketPublisher);
+    }
+
     public MissionExtensionService(MissionExtensionConfig missionExtensionConfig,
                                    WebSocketPublisher webSocketPublisher) {
+        this.missionExtensionConfig = missionExtensionConfig;
         this.webSocketPublisher = webSocketPublisher;
 
         this.availableFactoryMissions = new LinkedHashMap<>();
@@ -49,7 +59,7 @@ public class MissionExtensionService {
         }
 
         this.availableMachineMissions = new LinkedHashMap<>();
-        for (AbstractMissionStrategy m : missionExtensionConfig.getMachineMissions()) {
+        for (MachineMission m : missionExtensionConfig.getMachineMissions()) {
             availableMachineMissions.put(m.getName(), m);
         }
 
@@ -58,7 +68,7 @@ public class MissionExtensionService {
         }
 
         this.missionLogBuffers = new LinkedHashMap<>();
-        for (AbstractMissionStrategy mission : availableMachineMissions.values()) {
+        for (MachineMission mission : availableMachineMissions.values()) {
             BoundedLogBuffer<String> buf = new BoundedLogBuffer<>(100);
             missionLogBuffers.put(mission.getName(), buf);
             mission.setLogListener(entry -> {
@@ -79,7 +89,7 @@ public class MissionExtensionService {
             .map(fme -> new GlobalMissionDTO(
                 fme.name(),
                 fme.description(),
-                fme.machineMissions().stream().map(AbstractMissionStrategy::getName).toList()))
+                fme.machineMissions().stream().map(MachineMission::getName).toList()))
             .sorted(Comparator.comparing(GlobalMissionDTO::name))
             .toList();
 
@@ -92,8 +102,8 @@ public class MissionExtensionService {
                     .filter(Objects::nonNull)
                     .map(m -> new MissionExtensionMachineOptionDTO(m.getName(), m.getDescription()))
                     .toList(),
-                runningMissionOf(binding.machineName()).map(AbstractMissionStrategy::getName).orElse(null),
-                runningMissionOf(binding.machineName()).map(AbstractMissionStrategy::getActiveStateName).orElse(null),
+                runningMissionOf(binding.machineName()).map(MachineMission::getName).orElse(null),
+                runningMissionOf(binding.machineName()).map(MachineMission::getActiveStateName).orElse(null),
                 binding.missionNames().isEmpty() ? null : binding.missionNames().get(0),
                 lastChangeTimes.get(binding.machineName())))
             .toList();
@@ -123,7 +133,7 @@ public class MissionExtensionService {
         global.machineMissions().forEach(m -> expected.add(m.getName()));
         Set<String> running = new HashSet<>();
         availableMachineMissions.values().stream()
-            .filter(AbstractMissionStrategy::isRunning)
+            .filter(MachineMission::isRunning)
             .forEach(m -> running.add(m.getName()));
         return !expected.equals(running);
     }
@@ -151,7 +161,7 @@ public class MissionExtensionService {
         activeFactoryMissionName = globalMissionName;
         List<String> started = new ArrayList<>();
 
-        for (AbstractMissionStrategy mission : factoryMission.machineMissions()) {
+        for (MachineMission mission : factoryMission.machineMissions()) {
             mission.start();
             activeMachineMissions.put(mission.getName(), mission);
             started.add(mission.getName());
@@ -175,7 +185,7 @@ public class MissionExtensionService {
 
     private MissionCommandResponseDTO doStartMission(MissionExecutionCommandDTO command) {
         String missionName = command.missionName();
-        AbstractMissionStrategy mission = availableMachineMissions.get(missionName);
+        MachineMission mission = availableMachineMissions.get(missionName);
         if (mission == null) {
             throw new IllegalArgumentException("Unknown mission: " + missionName);
         }
@@ -187,7 +197,7 @@ public class MissionExtensionService {
                 command.machineName(), missionName, activeFactoryMissionName);
         }
 
-        AbstractMissionStrategy existing = activeMachineMissions.remove(missionName);
+        MachineMission existing = activeMachineMissions.remove(missionName);
         if (existing != null) {
             existing.stop();
         }
@@ -205,7 +215,7 @@ public class MissionExtensionService {
     }
 
     private MissionCommandResponseDTO doStopMission(String missionName) {
-        AbstractMissionStrategy mission = activeMachineMissions.remove(missionName);
+        MachineMission mission = activeMachineMissions.remove(missionName);
         if (mission == null) {
             return new MissionCommandResponseDTO(
                 "No active mission: " + missionName, null, missionName, null);
@@ -221,12 +231,12 @@ public class MissionExtensionService {
 
     private MissionCommandResponseDTO doStopActiveMission() {
         List<String> stopped = new ArrayList<>();
-        AbstractMissionStrategy.atomically(() -> {
-            Set<AbstractMissionStrategy> toStop = new LinkedHashSet<>(activeMachineMissions.values());
+        missionExtensionConfig.runAtomically(() -> {
+            Set<MachineMission> toStop = new LinkedHashSet<>(activeMachineMissions.values());
             availableMachineMissions.values().stream()
-                .filter(AbstractMissionStrategy::isRunning)
+                .filter(MachineMission::isRunning)
                 .forEach(toStop::add);
-            for (AbstractMissionStrategy mission : toStop) {
+            for (MachineMission mission : toStop) {
                 mission.stop();
                 stopped.add(mission.getName());
             }
@@ -268,11 +278,11 @@ public class MissionExtensionService {
         return Optional.ofNullable(machineBindings.get(machineName));
     }
 
-    public Optional<AbstractMissionStrategy> getAvailableMission(String missionName) {
+    public Optional<MachineMission> getAvailableMission(String missionName) {
         return Optional.ofNullable(availableMachineMissions.get(missionName));
     }
 
-    public Optional<AbstractMissionStrategy> runningMissionOf(String machineName) {
+    public Optional<MachineMission> runningMissionOf(String machineName) {
         MachineMissionBinding binding = machineBindings.get(machineName);
         if (binding == null) {
             return Optional.empty();
@@ -280,7 +290,7 @@ public class MissionExtensionService {
         return binding.missionNames().stream()
             .map(availableMachineMissions::get)
             .filter(Objects::nonNull)
-            .filter(AbstractMissionStrategy::isRunning)
+            .filter(MachineMission::isRunning)
             .findFirst();
     }
 
@@ -301,7 +311,7 @@ public class MissionExtensionService {
             throw new IllegalArgumentException("Machine " + machineName + " can't run mission " + missionName
                 + " (available: " + binding.missionNames() + ")");
         }
-        AbstractMissionStrategy mission = availableMachineMissions.get(missionName);
+        MachineMission mission = availableMachineMissions.get(missionName);
         if (mission == null) {
             throw new IllegalArgumentException("Unknown mission: " + missionName);
         }
@@ -311,8 +321,8 @@ public class MissionExtensionService {
         }
 
         MissionChangeDTO[] change = new MissionChangeDTO[1];
-        AbstractMissionStrategy.atomically(() -> {
-            AbstractMissionStrategy previous = runningMissionOf(machineName).orElse(null);
+        missionExtensionConfig.runAtomically(() -> {
+            MachineMission previous = runningMissionOf(machineName).orElse(null);
             String previousState = previous == null ? null : previous.getActiveStateName();
             checkExpected(machineName, previous, previousState, expectedMission, expectedState);
 
@@ -353,8 +363,8 @@ public class MissionExtensionService {
                                                   String expectedState) {
         MachineMissionBinding binding = requireBinding(machineName);
         MissionChangeDTO[] change = new MissionChangeDTO[1];
-        AbstractMissionStrategy.atomically(() -> {
-            AbstractMissionStrategy previous = runningMissionOf(machineName).orElse(null);
+        missionExtensionConfig.runAtomically(() -> {
+            MachineMission previous = runningMissionOf(machineName).orElse(null);
             String previousState = previous == null ? null : previous.getActiveStateName();
             checkExpected(machineName, previous, previousState, expectedMission, expectedState);
 
@@ -387,7 +397,7 @@ public class MissionExtensionService {
     private Map<String, Running> runningByMachine() {
         Map<String, Running> running = new HashMap<>();
         for (String machine : machineBindings.keySet()) {
-            AbstractMissionStrategy mission = runningMissionOf(machine).orElse(null);
+            MachineMission mission = runningMissionOf(machine).orElse(null);
             running.put(machine, mission == null
                 ? new Running(null, null)
                 : new Running(mission.getName(), mission.getActiveStateName()));
@@ -419,7 +429,7 @@ public class MissionExtensionService {
         return binding;
     }
 
-    private static void checkExpected(String machineName, AbstractMissionStrategy running, String state,
+    private static void checkExpected(String machineName, MachineMission running, String state,
                                       String expectedMission, String expectedState) {
         String runningName = running == null ? "" : running.getName();
         if (expectedMission != null && !expectedMission.equals(runningName)) {
@@ -434,7 +444,7 @@ public class MissionExtensionService {
 
     private void stopMachineMissions(MachineMissionBinding binding) {
         for (String name : binding.missionNames()) {
-            AbstractMissionStrategy mission = availableMachineMissions.get(name);
+            MachineMission mission = availableMachineMissions.get(name);
             activeMachineMissions.remove(name);
             if (mission != null && mission.isRunning()) {
                 mission.stop();
@@ -442,22 +452,20 @@ public class MissionExtensionService {
         }
     }
 
-    private MachineMissionExtensionDTO toMissionDTO(AbstractMissionStrategy strategy) {
+    private MachineMissionExtensionDTO toMissionDTO(MachineMission mission) {
         List<String> machines;
         try {
-            machines = strategy.getMachines() != null
-                ? strategy.getMachines().stream().map(MachineAdapter::getId).toList()
-                : List.of();
+            machines = mission.getMachineIds();
         } catch (Exception e) {
             machines = List.of();
         }
 
         return new MachineMissionExtensionDTO(
-            strategy.getName(),
-            strategy.getDescription(),
-            strategy.getActiveStateName(),
-            strategy.isAwaitingCommandResult(),
+            mission.getName(),
+            mission.getDescription(),
+            mission.getActiveStateName(),
+            mission.isAwaitingCommandResult(),
             machines,
-            strategy.getDotGraph());
+            mission.getDotGraph());
     }
 }

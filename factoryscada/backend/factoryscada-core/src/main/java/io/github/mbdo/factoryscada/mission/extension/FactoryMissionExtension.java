@@ -1,12 +1,10 @@
-package fr.inria.mbdo.mission.runtime.config;
-
-import fr.inria.mbdo.mission.runtime.api.AbstractMissionStrategy;
+package io.github.mbdo.factoryscada.mission.extension;
 
 import java.util.List;
 
 /**
  * Defines a high-level global mission that orchestrates multiple missions
- * running concurrently on the ren_mission_01 physical platform.
+ * running concurrently on a physical platform.
  *
  * <p>
  * A global mission specifies which mission templates to start together.
@@ -14,10 +12,10 @@ import java.util.List;
  * missions can share the same machine adapters (e.g. VacuumGripper1 is used
  * by both VacuumGripper1NominalMission and SortingLineNominalMission).
  *
- * <h2>Example</h2>
+ * <h2>Example (ren_mission_01 platform of factoryscada-test-app)</h2>
  *
  * <pre>{@code
- * new GlobalMission(
+ * new FactoryMissionExtension(
  *                 "NominalProduction",
  *                 "All machines run their nominal missions in coordination.",
  *                 List.of(
@@ -36,5 +34,5 @@ import java.util.List;
 public record FactoryMissionExtension(
     String name,
     String description,
-    List<AbstractMissionStrategy> machineMissions) {
+    List<MachineMission> machineMissions) {
 }

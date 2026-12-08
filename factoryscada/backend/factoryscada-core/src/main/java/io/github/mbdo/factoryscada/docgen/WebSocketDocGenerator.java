@@ -81,7 +81,7 @@ public class WebSocketDocGenerator implements ApplicationRunner {
     @Autowired
     private ApplicationContext context;
 
-    @Value("${spring.application.name}")
+    @Value("${spring.application.name:factoryscada}")
     private String applicationName;
 
     /** In the overview, lists of producers or triggers longer than this are replaced by a count */

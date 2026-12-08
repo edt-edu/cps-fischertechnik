@@ -1,7 +1,5 @@
 package io.github.mbdo.factoryscada.service;
 
-import fr.inria.mbdo.mission.runtime.api.AbstractMissionStrategy;
-import fr.inria.mbdo.mission.runtime.config.MachineMissionBinding;
 import io.github.mbdo.factoryscada.core.AbstractMachine;
 import io.github.mbdo.factoryscada.core.GenericMachineCommandDTO;
 import io.github.mbdo.factoryscada.core.dtos.CommandMessage;
@@ -10,6 +8,8 @@ import io.github.mbdo.factoryscada.frontend.dto.replanning.MachineCommandRequest
 import io.github.mbdo.factoryscada.frontend.dto.replanning.MachineCommandResultDTO;
 import io.github.mbdo.factoryscada.frontend.dto.replanning.MachineRequestDTO;
 import io.github.mbdo.factoryscada.frontend.dto.replanning.MissionChangeDTO;
+import io.github.mbdo.factoryscada.mission.extension.MachineMission;
+import io.github.mbdo.factoryscada.mission.extension.MachineMissionBinding;
 import io.github.mbdo.factoryscada.frontend.dto.replanning.MissionSwapRequestDTO;
 import io.github.mbdo.factoryscada.frontend.dto.replanning.ReplanningMachineDTO;
 import io.github.mbdo.factoryscada.frontend.dto.replanning.ReplanningMissionDTO;
@@ -171,7 +171,7 @@ public class ReplanningService {
 
     private ReplanningMachineDTO toMachineDTO(MachineMissionBinding binding) {
         AbstractMachine machine = physicalMachine(binding).orElse(null);
-        AbstractMissionStrategy running = missionExtensionService.runningMissionOf(binding.machineName()).orElse(null);
+        MachineMission running = missionExtensionService.runningMissionOf(binding.machineName()).orElse(null);
         List<ReplanningMissionDTO> missions = binding.missionNames().stream()
             .map(missionExtensionService::getAvailableMission)
             .flatMap(Optional::stream)

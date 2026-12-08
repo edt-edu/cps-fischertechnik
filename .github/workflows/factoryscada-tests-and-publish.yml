@@ -105,6 +105,11 @@ jobs:
         uses: ./.github/actions/cleanup-maven-snapshots
         with:
           package-name: io.github.mbdo.factoryscada-core
+
+      - name: Cleanup factoryscada-sysml-mission-support
+        uses: ./.github/actions/cleanup-maven-snapshots
+        with:
+          package-name: io.github.mbdo.factoryscada-sysml-mission-support
           
   frontend-build:
     name: Factory SCADA frontend

@@ -1,13 +1,17 @@
-package fr.inria.mbdo.mission.runtime.config;
+package io.github.mbdo.factoryscada.mission.extension;
 
-import fr.inria.mbdo.mission.runtime.api.AbstractMissionStrategy;
 import io.github.mbdo.factoryscada.core.AbstractMachine;
 
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Mission extension provided by an application to the FactorySCADA core: the machine missions it can run,
+ * the global (factory) missions combining them, and how they are bound to the configured machines.
+ * When the application defines no such bean, the core uses {@link EmptyMissionExtensionConfig}.
+ */
 public interface MissionExtensionConfig {
-    List<AbstractMissionStrategy> getMachineMissions();
+    List<MachineMission> getMachineMissions();
 
     List<FactoryMissionExtension> getFactoryMissions();
 
@@ -31,4 +35,13 @@ public interface MissionExtensionConfig {
     void bindMachines(Map<String, AbstractMachine> machines);
 
     MissionExtensionConfig withMachineMapping(Map<String, AbstractMachine> machines);
+
+    /**
+     * Runs the action while no mission processes an event, e.g. to stop or swap several missions consistently.
+     *
+     * @param action the action to run
+     */
+    default void runAtomically(Runnable action) {
+        action.run();
+    }
 }
