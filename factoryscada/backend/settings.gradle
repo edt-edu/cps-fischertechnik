@@ -64,4 +64,6 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'factoryscada'
+rootProject.name = 'factoryscada-backend'
+
+include 'factoryscada-core'

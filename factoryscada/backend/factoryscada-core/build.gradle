@@ -1,0 +1,67 @@
+plugins {
+    id 'maven-publish'
+    id 'org.springframework.boot'
+    // generation of the SysML mission code from the SysML models (to be moved to factoryscada-test-app)
+    id 'fr.inria.mbdo.mission.sysml-mission-generator-gradle-plugin'
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-websocket'
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.17.0'
+    implementation 'com.fasterxml.jackson.module:jackson-module-jsonSchema:2.15.3'
+    implementation 'io.github.classgraph:classgraph:4.8.174'
+    implementation 'org.mapstruct:mapstruct:1.6.1'
+    implementation 'org.springframework.boot:spring-boot-starter'
+    implementation 'org.springframework.boot:spring-boot-starter-integration'
+    implementation 'org.springframework.integration:spring-integration-mqtt'
+    implementation 'fr.inria.mbdo.mission:sysml-mission-runtime:1.1.0-SNAPSHOT'
+    runtimeOnly 'com.h2database:h2'
+    testImplementation 'io.projectreactor:reactor-test'
+}
+
+def sysmlModels = rootProject.file('../../sysml-mission-generator/missions-design-models')
+
+sysmlGenerator {
+    inputFiles = files(
+            "$sysmlModels/common/common_def.sysml",
+            "$sysmlModels/zones/zones_def.sysml",
+            "$sysmlModels/CB/cb_def.sysml",
+            "$sysmlModels/VGR/vgr_def.sysml",
+            "$sysmlModels/MPS/mps_def.sysml",
+            "$sysmlModels/SL/sl_def.sysml",
+            "$sysmlModels/CB/cb_missions_def.sysml",
+            "$sysmlModels/VGR/vgr_missions_def.sysml",
+            "$sysmlModels/VGR/vgr_cb_failure_missions_def.sysml",
+            "$sysmlModels/SL/sl_missions_def.sysml",
+            "$sysmlModels/MPS/mps_missions_def.sysml",
+            "$sysmlModels/zones/zones_missions_def.sysml"
+    )
+    basePackageName = 'fr.inria.mbdo.mission.extensions.ren_mission_01'
+}
+
+// keep the working directory of the former single-project build, so that relative paths
+// (e.g. the docgen/ output) still resolve against factoryscada/backend
+tasks.named('bootRun') {
+    workingDir = rootProject.projectDir
+}
+tasks.named('test') {
+    workingDir = rootProject.projectDir
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId = project.name
+
+            // ensure correct pom.xml
+            from components.java
+
+            // force deployment of "plain" jar without the "plain" keyword in the name
+            artifact("$buildDir/libs/${project.name}-${project.version}-plain.jar") {
+                builtBy tasks.jar
+            }
+        }
+    }
+}
