@@ -3,6 +3,7 @@ package io.github.mbdo.factoryscada.socket;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -10,10 +11,16 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+/**
+ * Uses fixed local ports and an echo server thread: a test fails after a timeout instead of
+ * blocking the build forever when the echo server does not answer.
+ */
+@Timeout(value = 10, unit = TimeUnit.SECONDS)
 public class SocketProtocolTest {
 
     private static final String HOSTNAME = "localhost";
