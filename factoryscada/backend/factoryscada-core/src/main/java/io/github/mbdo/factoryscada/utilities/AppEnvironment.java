@@ -58,7 +58,7 @@ public class AppEnvironment {
             log.info("missionsConfigurationParallelizedFilePath={}", missionsConfigurationParallelizedFilePath);
         } else {
             log.warn("No mission configuration file provided. The default missions configuration file is being used. (ie. \"classpath:missions-parallelized-configuration.yml\")");
-            log.info("you can specify the mission configuration file using the option --missions.configuration.path=/app/config/missions-parallelized-configuration.yml");
+            log.info("you can specify the mission configuration file using the option --missions.parallelized.configuration.path=/app/config/missions-parallelized-configuration.yml");
             missionsConfigurationParallelizedFilePath = "classpath:missions-parallelized-configuration.yml";
         }
     }

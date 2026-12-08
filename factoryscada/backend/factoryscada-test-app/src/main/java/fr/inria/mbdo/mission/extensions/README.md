@@ -1,2 +1,3 @@
-This folder contains mission specific codes, this is intended to be moved to a separate java module/project
-It should not be merged in the  main branch.
+Mission specific code of `factoryscada-test-app`: the implementation of the missions generated from the SysML models
+(see [ren_mission_01_impl](ren_mission_01_impl/README.md)).
+A setup application provides its own mission extension the same way, in its own project.
