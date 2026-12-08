@@ -10,6 +10,7 @@ import org.springframework.integration.annotation.ServiceActivator;
 import org.springframework.integration.channel.DirectChannel;
 import org.springframework.integration.mqtt.core.DefaultMqttPahoClientFactory;
 import org.springframework.integration.mqtt.core.MqttPahoClientFactory;
+import org.springframework.integration.annotation.IntegrationComponentScan;
 import org.springframework.integration.mqtt.inbound.MqttPahoMessageDrivenChannelAdapter;
 import org.springframework.integration.mqtt.outbound.MqttPahoMessageHandler;
 import org.springframework.messaging.Message;
@@ -28,6 +29,9 @@ import java.nio.charset.StandardCharsets;
 @Getter
 @Slf4j
 @Configuration
+// register the messaging gateways of the core whatever the package of the application class
+// (by default, Spring Boot only scans the package of the @SpringBootApplication class)
+@IntegrationComponentScan(basePackageClasses = RawMqttOutboundGateway.class)
 public class MqttConfig {
     @Value("${configuration.mqtt.inbound.host:tcp://localhost:1883}")
     String mqttInboundHost;
