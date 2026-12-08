@@ -38,6 +38,12 @@ import static org.mockito.Mockito.when;
 
 class DemoTest {
 
+  /**
+   * Maximum wait for an expected event of the demo threads. The waits end as soon as the event occurs: a large
+   * value only avoids failures on a slow or loaded machine (e.g. CI).
+   */
+  private static final long EVENT_TIMEOUT_MS = 10_000;
+
   private static final String SORTING_LINE_TOPIC = "I1SortingLine01";
   private static final String VGR2_TOPIC = "I1VacuumGripper02";
   private static final String CONVEYOR_TOPIC = "I1ConveyorBelt01";
@@ -110,7 +116,7 @@ class DemoTest {
     fixture.service.startMissionByName("Broken CB Demo");
 
     // The broken-conveyor mission starts the fallback transfer from feed to swap.
-    verify(fixture.vacuumGripper1, timeout(500).atLeastOnce())
+    verify(fixture.vacuumGripper1, timeout(EVENT_TIMEOUT_MS).atLeastOnce())
         .move(eq(new NamedPosition("ALT_CB")), eq(new NamedPosition("CB")));
 
     // The fallback transfer never finishes, leaving VGR1 busy and preventing the final CB-to-MPS transfer.
@@ -369,35 +375,35 @@ class DemoTest {
     private void startDemoAndWaitForProcessing() throws InterruptedException {
       demo.start();
 
-      assertTrue(processingStarted.await(2, TimeUnit.SECONDS), "The demo should process one token");
+      assertTrue(processingStarted.await(EVENT_TIMEOUT_MS, TimeUnit.MILLISECONDS), "The demo should process one token");
       demo.stop();
     }
 
     private void startBrokenDemoAndWaitForProcessing() throws InterruptedException {
       brokenCBDemo.start();
 
-      assertTrue(processingStarted.await(2, TimeUnit.SECONDS), "The broken CB demo should process one token");
+      assertTrue(processingStarted.await(EVENT_TIMEOUT_MS, TimeUnit.MILLISECONDS), "The broken CB demo should process one token");
       brokenCBDemo.stop();
     }
 
     private void startDemoAndWaitForConveyorToGetStuck() throws InterruptedException {
       demo.start();
 
-      assertTrue(conveyorStuck.await(2, TimeUnit.SECONDS), "The conveyor should start a command that never finishes");
+      assertTrue(conveyorStuck.await(EVENT_TIMEOUT_MS, TimeUnit.MILLISECONDS), "The conveyor should start a command that never finishes");
       demo.stop();
     }
 
     private void startMissionAndWaitForProcessing(String missionName) throws InterruptedException {
       service.startMissionByName(missionName);
 
-      assertTrue(processingStarted.await(2, TimeUnit.SECONDS), "The mission should process one token");
+      assertTrue(processingStarted.await(EVENT_TIMEOUT_MS, TimeUnit.MILLISECONDS), "The mission should process one token");
       service.stopActiveMission();
     }
 
     private void startMissionAndWaitForConveyorToGetStuck(String missionName) throws InterruptedException {
       service.startMissionByName(missionName);
 
-      assertTrue(conveyorStuck.await(2, TimeUnit.SECONDS), "The conveyor should start a command that never finishes");
+      assertTrue(conveyorStuck.await(EVENT_TIMEOUT_MS, TimeUnit.MILLISECONDS), "The conveyor should start a command that never finishes");
     }
 
     private void prepareForNextToken() {
