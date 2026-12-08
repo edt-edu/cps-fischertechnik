@@ -67,3 +67,4 @@ pluginManagement {
 rootProject.name = 'factoryscada-backend'
 
 include 'factoryscada-core'
+include 'factoryscada-test-app'

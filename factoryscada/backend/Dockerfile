@@ -8,7 +8,7 @@ FROM gradle:8.10.0-jdk21 AS builder
 WORKDIR /app
 
 # Subproject providing the Spring Boot application to package
-ARG APP=factoryscada-core
+ARG APP=factoryscada-test-app
 
 # Copy the multi-project build (see .dockerignore for excluded files)
 COPY . .
@@ -37,4 +37,4 @@ COPY --from=builder /app/app.jar app.jar
 EXPOSE 9000
 
 # Run the application
-ENTRYPOINT ["java", "-jar", "/app/app.jar", "--configuration.path=/app/config/configuration.yml", "--missions.configuration.path=/app/config/missions-configuration.yml", "--missions.parallelized.configuration.path=/app/config/missions-parallelized-configuration.yml"]
+ENTRYPOINT ["java", "-jar", "/app/app.jar", "--configuration.path=/app/config/configuration.yml", "--missions.parallelized.configuration.path=/app/config/missions-parallelized-configuration.yml"]

@@ -35,6 +35,12 @@ subprojects {
         sourceCompatibility = '21'
     }
 
+    // Keep parameter names in the bytecode (as the Spring Boot plugin does for the apps): Spring relies on them
+    // to resolve injection by parameter name and the names of @PathVariable / @RequestParam
+    tasks.withType(JavaCompile).configureEach {
+        options.compilerArgs << '-parameters'
+    }
+
     configurations {
         compileOnly {
             extendsFrom annotationProcessor

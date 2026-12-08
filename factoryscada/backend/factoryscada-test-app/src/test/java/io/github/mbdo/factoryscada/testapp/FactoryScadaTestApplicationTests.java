@@ -1,4 +1,4 @@
-package io.github.mbdo.factoryscada;
+package io.github.mbdo.factoryscada.testapp;
 
 import io.github.mbdo.factoryscada.domains.factoryscada.dtos.FactoryScadaConfiguration;
 import io.github.mbdo.factoryscada.service.FactoryScada;
@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @SpringBootTest(args = "--configuration.path=classpath:test-configuration.yml")
-class ApplicationTests {
+class FactoryScadaTestApplicationTests {
 
     @MockBean
     private RawMqttOutboundGateway rawMqttOutboundGateway; // this mocks your MQTT gateway for tests
