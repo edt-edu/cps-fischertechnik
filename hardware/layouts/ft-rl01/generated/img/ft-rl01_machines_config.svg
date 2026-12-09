@@ -1,0 +1,349 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="1500" height="1500" viewBox="0 0 1500 1500">
+	<style>.accessZone{fill:lightblue;fill-opacity:0.5;}.woodBase{fill:burlywood;stroke:black;}.tableBase{fill:burlywood;fill-opacity:0;stroke:black;stroke-width:1;stroke-dasharray:5, 5;}.plasticBase{fill:darkgray;fill-opacity:0.5;stroke:black;}.conveyorZone{fill:dimgray;}.lightBarrier{fill:yellow;fill-opacity:0.5;stroke:black;}.colorLightBarrier{fill:red;fill-opacity:0.3;stroke:black;}.electronicCard{fill:green;stroke:black;}.slide{fill:dimgray;stroke:black;}.ejector{fill:lightgray;stroke:black;}.storage{fill:lightgray;stroke:black;}</style>
+	<defs>
+		<mask id="SvgjsMask1003">
+			<rect width="128" height="320" fill="white" x="110" y="56">
+			</rect>
+			<circle r="40" cx="174" cy="120" fill="black">
+			</circle>
+			<rect width="64" height="64" x="110" y="56">
+			</rect>
+		</mask>
+		<mask id="SvgjsMask1005">
+			<rect width="630" height="1575" fill="white" x="-101" y="-210">
+			</rect>
+			<circle r="165" cx="214" cy="105" fill="black">
+			</circle>
+			<polygon points="214,105 529,105 529,420" fill="black">
+			</polygon>
+		</mask>
+		<mask id="SvgjsMask1007">
+			<rect width="630" height="1575" fill="white" x="-101" y="-210">
+			</rect>
+			<circle r="165" cx="214" cy="105" fill="black">
+			</circle>
+			<polygon points="214,105 529,105 529,420" fill="black">
+			</polygon>
+		</mask>
+	</defs>
+	<g id="rulers">
+		<line x1="0" y1="0" x2="1500" y2="0" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="0" x2="0" y2="10" stroke-width="1" stroke="black">
+		</line>
+		<line x1="100" y1="0" x2="100" y2="10" stroke-width="1" stroke="black">
+		</line>
+		<line x1="200" y1="0" x2="200" y2="10" stroke-width="1" stroke="black">
+		</line>
+		<line x1="300" y1="0" x2="300" y2="10" stroke-width="1" stroke="black">
+		</line>
+		<line x1="400" y1="0" x2="400" y2="10" stroke-width="1" stroke="black">
+		</line>
+		<line x1="500" y1="0" x2="500" y2="10" stroke-width="1" stroke="black">
+		</line>
+		<line x1="600" y1="0" x2="600" y2="10" stroke-width="1" stroke="black">
+		</line>
+		<line x1="700" y1="0" x2="700" y2="10" stroke-width="1" stroke="black">
+		</line>
+		<line x1="800" y1="0" x2="800" y2="10" stroke-width="1" stroke="black">
+		</line>
+		<line x1="900" y1="0" x2="900" y2="10" stroke-width="1" stroke="black">
+		</line>
+		<line x1="1000" y1="0" x2="1000" y2="10" stroke-width="1" stroke="black">
+		</line>
+		<line x1="1100" y1="0" x2="1100" y2="10" stroke-width="1" stroke="black">
+		</line>
+		<line x1="1200" y1="0" x2="1200" y2="10" stroke-width="1" stroke="black">
+		</line>
+		<line x1="1300" y1="0" x2="1300" y2="10" stroke-width="1" stroke="black">
+		</line>
+		<line x1="1400" y1="0" x2="1400" y2="10" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="0" x2="0" y2="1500" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="0" x2="10" y2="0" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="100" x2="10" y2="100" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="200" x2="10" y2="200" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="300" x2="10" y2="300" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="400" x2="10" y2="400" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="500" x2="10" y2="500" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="600" x2="10" y2="600" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="700" x2="10" y2="700" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="800" x2="10" y2="800" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="900" x2="10" y2="900" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="1000" x2="10" y2="1000" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="1100" x2="10" y2="1100" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="1200" x2="10" y2="1200" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="1300" x2="10" y2="1300" stroke-width="1" stroke="black">
+		</line>
+		<line x1="0" y1="1400" x2="10" y2="1400" stroke-width="1" stroke="black">
+		</line>
+	</g>
+	<g id="cb1_parentGroup">
+		<g id="cb1" transform="matrix(-1,1.2246467991473532e-16,-1.2246467991473532e-16,-1,670,940)">
+			<g id="woodBase_cb1">
+				<rect width="260" height="186" class="woodBase">
+				</rect>
+				<rect width="5" height="5" fill="red" id="referencePoint_cb1">
+				</rect>
+			</g>
+			<g id="plasticBase_cb1">
+				<rect width="257" height="186" x="0" y="0" class="plasticBase">
+				</rect>
+			</g>
+			<g id="electronicCard_cb1">
+				<rect width="108" height="80" x="75" y="100" class="electronicCard">
+				</rect>
+			</g>
+			<g id="conveyorZone_cb1">
+				<rect width="270" height="50" class="conveyorZone" x="0" y="5">
+				</rect>
+			</g>
+			<g>
+				<rect width="20" height="80" x="30" y="-10" class="lightBarrier">
+				</rect>
+				<rect width="20" height="80" x="220" y="-10" class="lightBarrier">
+				</rect>
+			</g>
+		</g>
+		<g id="cb1_parentGroup_positionGroup" transform="matrix(1,0,0,1,670,940)">
+		</g>
+	</g>
+	<g id="hbw1_parentGroup">
+		<g id="hbw1" transform="matrix(1,0,0,1,410,100)">
+			<g id="woodBase_hbw1">
+				<rect width="690" height="440" class="woodBase">
+				</rect>
+				<rect width="5" height="5" fill="red" id="referencePoint_hbw1">
+				</rect>
+			</g>
+			<g id="plasticBase_hbw1">
+				<rect width="576" height="258" x="57" y="84" class="plasticBase">
+				</rect>
+			</g>
+			<g id="conveyorZone_hbw1">
+				<rect width="31" height="132" class="conveyorZone" x="144" y="215">
+				</rect>
+			</g>
+			<g id="electronicCard_hbw1">
+				<rect width="86" height="126" x="546" y="215" class="electronicCard">
+				</rect>
+			</g>
+			<g id="storage_hbw1">
+				<rect width="30" height="30" x="262" y="218" class="storage">
+				</rect>
+				<rect width="30" height="30" x="352" y="218" class="storage">
+				</rect>
+				<rect width="30" height="30" x="442" y="218" class="storage">
+				</rect>
+			</g>
+			<g>
+				<rect width="72" height="15" x="125" y="325" class="lightBarrier">
+				</rect>
+				<rect width="72" height="15" x="125" y="222" class="lightBarrier">
+				</rect>
+			</g>
+			<g id="ArmArmAccessZone_hbw1">
+				<rect width="340" height="70" x="144" y="175" class="accessZone">
+				</rect>
+			</g>
+		</g>
+		<g id="hbw1_parentGroup_positionGroup" transform="matrix(1,0,0,1,410,100)">
+		</g>
+	</g>
+	<g id="slc1_parentGroup">
+		<g id="slc1" transform="matrix(-1.8369701987210297e-16,-1,1,-1.8369701987210297e-16,100,1325)">
+			<g id="woodBase_slc1">
+				<rect width="440" height="310" class="woodBase">
+				</rect>
+				<rect width="5" height="5" fill="red" id="referencePoint_slc1">
+				</rect>
+			</g>
+			<g id="plasticBase_slc1">
+				<rect width="380" height="258" x="0" y="12" class="plasticBase">
+				</rect>
+			</g>
+			<g id="conveyorZone_slc1">
+				<rect width="400" height="30" class="conveyorZone" x="-10" y="105">
+				</rect>
+			</g>
+			<g id="slide_slc1">
+				<rect width="30" height="86" x="210" y="135" class="slide">
+				</rect>
+				<rect width="30" height="86" x="270" y="135" class="slide">
+				</rect>
+				<rect width="30" height="86" x="333" y="135" class="slide">
+				</rect>
+			</g>
+			<g id="electronicCard_slc1">
+				<rect width="126" height="86" x="30" y="180" class="electronicCard">
+				</rect>
+			</g>
+			<g id="slide_slc1">
+				<rect width="15" height="93" x="220" y="12" class="ejector">
+				</rect>
+				<rect width="15" height="93" x="280" y="12" class="ejector">
+				</rect>
+				<rect width="15" height="93" x="338" y="12" class="ejector">
+				</rect>
+			</g>
+			<g>
+				<rect width="15" height="72" x="10" y="85" class="lightBarrier">
+				</rect>
+				<rect width="15" height="72" x="195" y="85" class="lightBarrier">
+				</rect>
+				<rect width="68" height="15" x="193" y="200" class="lightBarrier">
+				</rect>
+				<rect width="68" height="15" x="252" y="185" class="lightBarrier">
+				</rect>
+				<rect width="68" height="15" x="315" y="200" class="lightBarrier">
+				</rect>
+				<rect width="110" height="60" x="48" y="90" class="colorLightBarrier">
+				</rect>
+			</g>
+		</g>
+		<g id="slc1_parentGroup_positionGroup" transform="matrix(1,0,0,1,100,1325)">
+		</g>
+	</g>
+	<g id="mps1_parentGroup">
+		<g id="mps1" transform="matrix(6.123233995736766e-17,1,-1,6.123233995736766e-17,410,445)">
+			<g id="woodBase_mps1">
+				<rect width="438" height="310" class="woodBase">
+				</rect>
+				<rect width="5" height="5" fill="red" id="referencePoint_mps1">
+				</rect>
+			</g>
+			<g id="plasticBase_mps1">
+				<rect width="410" height="258" x="25" y="25" class="plasticBase">
+				</rect>
+			</g>
+			<g id="conveyorZone_mps1">
+				<rect width="31" height="132" class="conveyorZone" x="46" y="20">
+				</rect>
+			</g>
+			<g id="slide_mps1">
+				<rect width="60" height="30" x="46" y="105" class="slide">
+				</rect>
+			</g>
+			<g id="electronicCard_mps1">
+				<rect width="126" height="86" x="160" y="196" class="electronicCard">
+				</rect>
+			</g>
+			<g id="electronicCard_mps1">
+				<rect width="180" height="106" x="252" y="86" fill="None" stroke="black">
+				</rect>
+				<rect width="90" height="30" x="322" y="86" fill="None" stroke="black">
+				</rect>
+			</g>
+			<g>
+				<rect width="120" height="15" x="300" y="58" class="lightBarrier">
+				</rect>
+				<rect width="96" height="15" x="10" y="42" class="lightBarrier">
+				</rect>
+			</g>
+			<g id="ArmArmAccessZone_mps1">
+				<rect width="260" height="15" x="156" y="60" class="accessZone">
+				</rect>
+			</g>
+			<g id="turntableAccessZone_mps1">
+				<circle r="64" cx="174" cy="120" class="accessZone" mask="url(#SvgjsMask1003)">
+				</circle>
+			</g>
+			<g id="turntableAxis_mps1">
+				<circle r="5" cx="5" cy="5" transform="matrix(1,0,0,1,169,115)" stroke="black" fill="none">
+				</circle>
+				<line x1="169" y1="125" x2="179" y2="115" stroke-width="1" stroke="black">
+				</line>
+				<line x1="169" y1="115" x2="179" y2="125" stroke-width="1" stroke="black">
+				</line>
+			</g>
+			<g id="ArmArmAccessZone_mps1">
+				<rect width="30" height="90" x="348" y="50" class="accessZone">
+				</rect>
+			</g>
+			<g id="saw_mps1">
+				<polygon points="156,165 156,165 160.3388373911756,170.99031132097582 167.72747223702044,170.647652972119 165.74927912181823,177.77479066043685 170.62391868272735,183.33781400934473 163.8183148246803,186.23489801858733 162.50825608676337,193.5145330185363 156,190 149.49174391323663,193.5145330185363 148.1816851753197,186.23489801858733 141.37608131727265,183.33781400934473 146.25072087818177,177.77479066043685 144.27252776297956,170.647652972119 151.6611626088244,170.99031132097582 156,165" stroke="black" fill="none">
+				</polygon>
+			</g>
+		</g>
+		<g id="mps1_parentGroup_positionGroup" transform="matrix(1,0,0,1,410,445)">
+		</g>
+	</g>
+	<g id="vgr2_parentGroup">
+		<g id="vgr2" transform="matrix(1,0,0,1,410,540)">
+			<g id="vgrWoodBase_vgr2">
+				<rect width="257" height="186" class="woodBase">
+				</rect>
+				<rect width="5" height="5" fill="red" id="vgrReferencePoint_vgr2">
+				</rect>
+			</g>
+			<g id="vgrPlasticBase_vgr2">
+				<rect width="257" height="186" class="plasticBase">
+				</rect>
+			</g>
+			<g id="electronicCard_vgr2">
+				<rect width="86" height="126" x="0" y="60" class="electronicCard">
+				</rect>
+			</g>
+			<g id="vgrRotationAxis_vgr2">
+				<circle r="5" cx="5" cy="5" transform="matrix(1,0,0,1,209,100)" stroke="black" fill="none">
+				</circle>
+				<line x1="209" y1="110" x2="219" y2="100" stroke-width="1" stroke="black">
+				</line>
+				<line x1="209" y1="100" x2="219" y2="110" stroke-width="1" stroke="black">
+				</line>
+			</g>
+			<g id="vgrArmAccessZone_vgr2">
+				<circle r="315" cx="214" cy="105" class="accessZone" mask="url(#SvgjsMask1005)">
+				</circle>
+			</g>
+		</g>
+		<g id="vgr2_parentGroup_positionGroup" transform="matrix(1,0,0,1,410,540)">
+		</g>
+	</g>
+	<g id="vgr1_parentGroup">
+		<g id="vgr1" transform="matrix(6.123233995736766e-17,1,-1,6.123233995736766e-17,595,970)">
+			<g id="vgrWoodBase_vgr1">
+				<rect width="257" height="186" class="woodBase">
+				</rect>
+				<rect width="5" height="5" fill="red" id="vgrReferencePoint_vgr1">
+				</rect>
+			</g>
+			<g id="vgrPlasticBase_vgr1">
+				<rect width="257" height="186" class="plasticBase">
+				</rect>
+			</g>
+			<g id="electronicCard_vgr1">
+				<rect width="86" height="126" x="0" y="60" class="electronicCard">
+				</rect>
+			</g>
+			<g id="vgrRotationAxis_vgr1">
+				<circle r="5" cx="5" cy="5" transform="matrix(1,0,0,1,209,100)" stroke="black" fill="none">
+				</circle>
+				<line x1="209" y1="110" x2="219" y2="100" stroke-width="1" stroke="black">
+				</line>
+				<line x1="209" y1="100" x2="219" y2="110" stroke-width="1" stroke="black">
+				</line>
+			</g>
+			<g id="vgrArmAccessZone_vgr1">
+				<circle r="315" cx="214" cy="105" class="accessZone" mask="url(#SvgjsMask1007)">
+				</circle>
+			</g>
+		</g>
+		<g id="vgr1_parentGroup_positionGroup" transform="matrix(1,0,0,1,595,970)">
+		</g>
+	</g>
+</svg>

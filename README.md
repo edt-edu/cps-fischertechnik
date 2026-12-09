@@ -19,7 +19,7 @@ Together, these repositories provide the building blocks for experimenting with 
 * [`rppmcontroller`](rppmcontroller) — Python controller framework implementing machine logic and production behavior.
 * [`sysml-mission-generator`](sysml-mission-generator) — Tooling for generating executable factory missions from SysML models.
 * [`CAD_models`](CAD_models) — Mechanical designs and 3D CAD models for some factory components. Additional Fischertechnik 3D models are available to the EDT-edu project but cannot be distributed in this public repository due to licensing restrictions.
-* [`hardware`](hardware) — Hardware-related extensions, designs, and support files.
+* [`hardware`](hardware) — Hardware-related extensions, designs, and support files, including the site-independent [reference layouts](hardware/layouts/README.adoc) (e.g. FT-RL01).
 * [`references`](references) — Documentation, reference material, and supporting information.
 
 ## License
