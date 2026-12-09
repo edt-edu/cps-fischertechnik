@@ -1,0 +1,27 @@
+= Reference layouts
+
+A *reference layout* describes a physical arrangement of Fischertechnik machines independently of any site:
+the machine composition, the logical identity of each machine, their physical arrangement and the material
+transfer paths between them.
+
+A reference layout is realized by one or several site-specific setups
+(see https://github.com/edt-edu/dt-setups[dt-setups]).
+These setups add the deployment aspects: PLC allocation, wiring, network configuration, calibration, etc.
+Software assets that only depend on the layout, such as mission sets, should reference the layout rather than a site.
+
+== Identifiers
+
+Reference layouts are identified by `FT-RL` (Fischertechnik Reference Layout) followed by a two-digit number:
+`FT-RL01`, `FT-RL02`, ...
+Each layout is documented in a lowercase folder with the same name (for example, `ft-rl01/`).
+
+== Layouts
+
+[cols="1,4",options="header"]
+|===
+| Identifier | Description
+
+| link:ft-rl01/README.adoc[FT-RL01]
+| Production island with a high-bay warehouse, two vacuum grippers, a conveyor belt, a multi-processing station
+and a sorting line. Layout of the paper _Digital twins for manufacturing systems: A case study based on a Fischertechnik factory_.
+|===

@@ -1,0 +1,192 @@
+= FT-RL01: Fischertechnik Reference Layout 01
+:toc:
+:toclevels: 2
+
+**FT-RL01** is the site-independent identifier of the Fischertechnik factory layout described in the paper
+_Digital twins for manufacturing systems: A case study based on a Fischertechnik factory_ (see <<references>>).
+
+It is a compact modular production island combining storage, handling, transport, processing and sorting.
+Several experimental sites realize it, possibly with different deployments.
+
+== Scope
+
+FT-RL01 defines:
+
+* the machine composition and the logical identity of each machine,
+* the physical arrangement of the machines,
+* the material transfer paths between them.
+
+FT-RL01 does *not* define deployment aspects: PLC allocation, DIO wiring, network configuration,
+machine calibration values or software deployment. These belong to the site-specific setups in
+https://github.com/edt-edu/dt-setups[dt-setups], which reference this layout (see <<realizations>>).
+
+== Machine composition and logical identities
+
+[cols="2,1,1,4",options="header"]
+|===
+| Logical identity | Map id | Kind | Role
+
+| `HighBayWarehouse01`
+| `hbw1`
+| HBW
+| Storage: nine bays, an entry/exit point and a transport arm.
+
+| `VacuumGripper01`
+| `vgr1`
+| VGR
+| Handling between `SortingLine01` and `ConveyorBelt01`.
+
+| `VacuumGripper02`
+| `vgr2`
+| VGR
+| Handling between `ConveyorBelt01`, `MultiProcessingStation01` and `HighBayWarehouse01`.
+
+| `ConveyorBelt01`
+| `cb1`
+| CB
+| Shared transport backbone between the two vacuum grippers, with a light barrier at each end (feed and swap sensors).
+
+| `MultiProcessingStation01`
+| `mps1`
+| MPO
+| Processing: intake, turntable, saw and oven, with an output conveyor.
+
+| `SortingLine01`
+| `slc1`
+| SLC
+| Color detection and sorting into three outputs.
+|===
+
+The logical identities are the machine names used in the paper.
+The map ids are the ids used in the layout description (`resources/ft-rl01_machines_config.json`)
+and the group ids of the generated SVG.
+Sites may use other machine names in their deployment configurations (for example, MQTT topic prefixes or SCADA machine names).
+
+== Physical arrangement
+
+.FT-RL01 2D map generated from `resources/ft-rl01_machines_config.json` (light blue: zones reachable by the vacuum grippers)
+image::generated/img/ft-rl01_machines_config.svg[FT-RL01 2D map,500]
+
+Map conventions (from the MachinesSVGMap tool):
+
+* 1 SVG pixel = 1 mm, with a precision of about 5 mm.
+* Each machine is positioned by the upper left corner of its base plate,
+  when the machine is oriented so that its Fischertechnik sticker can be read, then rotated by `degrees`.
+
+The paper shows the same arrangement rotated by 90°:
+
+.FT demonstrator: physical setup (paper, Fig. 1a)
+image::img/paper_fig1a_physical_setup.png[FT-RL01 physical setup,700]
+
+.Dimensioned top-view layout, in cm (paper, Fig. 1b)
+image::img/paper_fig1b_top_view_dimensions.png[FT-RL01 dimensioned top view,700]
+
+Both figures are taken from the paper, published under the
+https://creativecommons.org/licenses/by/4.0/[CC BY 4.0] license:
+L. Bilal et al., _Future Generation Computer Systems_ 189 (2027) 108913, https://doi.org/10.1016/j.future.2026.108913.
+
+== Material transfer paths
+
+A workpiece moves between machines only through the vacuum grippers and the conveyor belt.
+The handover points are:
+
+[cols="1,3",options="header"]
+|===
+| Gripper | Handover points
+
+| `VacuumGripper01`
+| `SortingLine01` input, `SortingLine01` color outputs (three), `ConveyorBelt01` feed and swap ends
+
+| `VacuumGripper02`
+| `ConveyorBelt01` feed and swap ends, `MultiProcessingStation01` input and output, `HighBayWarehouse01` input/output
+|===
+
+[mermaid]
+----
+flowchart LR
+    SL["SortingLine01"] <--> VGR1(["VacuumGripper01"])
+    VGR1 <--> CB["ConveyorBelt01"]
+    CB <--> VGR2(["VacuumGripper02"])
+    VGR2 <--> MPS["MultiProcessingStation01"]
+    VGR2 <--> HBW["HighBayWarehouse01"]
+----
+
+The gripper coordinates of these handover points are calibration values: they depend on each site realization
+(see, for example, the
+https://github.com/edt-edu/dt-setups/blob/main/REN_Setups/REN_1S1V_1C1V_1H1M_02/docs/README.md[REN_1S1V_1C1V_1H1M_02 gripper positions]).
+
+The paper describes the following reference process: a workpiece is retrieved from the high-bay warehouse,
+transferred to the conveyor belt, processed in the multi-processing station, returned to the conveyor,
+and finally inspected and routed by the sorting line.
+Mission sets may use these paths in either direction, and may use only a subset of the machines.
+
+[[realizations]]
+== Known site realizations and supported variations
+
+[cols="2,1,3",options="header"]
+|===
+| Setup (dt-setups) | Status | Notes
+
+| https://github.com/edt-edu/dt-setups/tree/main/REN_Setups/REN_1S1V_1C1V_1H1M_02[`REN_1S1V_1C1V_1H1M_02`]
+| Reference
+| Source of the FT-RL01 machine positions. Three PLCs (SL+VGR01, CB+VGR02, HBW+MPS).
+Extends the layout with four passive slides (at both conveyor ends, the MPS and the sorting line).
+
+| https://github.com/edt-edu/dt-setups/tree/main/REN_Setups/REN_1S1V_1C1V_1H1M_01[`REN_1S1V_1C1V_1H1M_01`]
+| Realization
+| Same machines and PLC allocation. Earlier position measurements.
+
+| https://github.com/edt-edu/dt-setups/tree/main/VIRTUAL_Setups/VIRTUAL_1C1H1M1S2V_01[`VIRTUAL_1C1H1M1S2V_01`]
+| To be confirmed
+| Simulated machines with the same machine set.
+
+| ISW and RWTH setups
+| To be confirmed
+|
+|===
+
+A site realization may vary in:
+
+* PLC allocation, DIO wiring and network configuration,
+* machine names in its deployment configuration,
+* machine positions, within the precision of the layout description,
+* gripper calibration values for the handover points,
+* additional passive components, such as slides, that change neither the machine composition nor the transfer paths.
+
+A setup that changes the machine composition or the transfer paths is not an FT-RL01 realization:
+it needs another reference layout.
+
+== Regenerating the 2D map
+
+The SVG is generated from `resources/ft-rl01_machines_config.json` by the MachinesSVGMap tool
+(https://github.com/edt-edu/dt-platform/tree/main/components/visualization/machines-svg-map[dt-platform]),
+published as the `@edt-edu/machines-svg-map` npm package on GitHub Packages.
+
+To access the package, add to `$HOME/.npmrc`:
+
+----
+@edt-edu:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NPM_TOKEN}
+----
+
+and export `NPM_TOKEN` with a GitHub token that has the `read:packages` scope. Then run:
+
+----
+./generate.sh
+----
+
+Commit the regenerated SVG together with the JSON change.
+
+[[references]]
+== References
+
+* L. Bilal, A. Hellwig, P. Treton, D. Vojtisek, J. Zhang, B. Combemale, J.-M. Jézéquel, J. Michael, B. Rumpe,
+  A. Wortmann, _Digital twins for manufacturing systems: A case study based on a Fischertechnik factory_,
+  Future Generation Computer Systems 189 (2027) 108913.
+  https://doi.org/10.1016/j.future.2026.108913[DOI],
+  https://hal.science/hal-05877569[HAL].
+  Section 2 describes the physical system; Fig. 3 shows the cabling and PLC allocation of the Rennes realization.
+* https://github.com/edt-edu/DT-Use-Cases[DT-Use-Cases]: implementations of the paper's use cases UC1 and UC3.
+* https://github.com/edt-edu/uc2-flexible-replanning[uc2-flexible-replanning]: implementation of the paper's use case UC2.
+* https://github.com/edt-edu/dt-setups[dt-setups]: site-specific setups realizing this layout.
+* https://github.com/edt-edu/dt-platform/tree/main/components/visualization/machines-svg-map[MachinesSVGMap]: 2D map generator.

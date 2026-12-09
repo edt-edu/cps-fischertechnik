@@ -1,0 +1,61 @@
+{
+  "name": "FT-RL01",
+  "xSize": 1500,
+  "ySize": 2000,
+  "positions": [
+    {
+      "x": 670,
+      "y": 940,
+      "degrees": 180,
+      "type": "MACHINE",
+      "kind": "CB",
+      "name": "ConveyorBelt1",
+      "id": "cb1"
+    },
+    {
+      "x": 410,
+      "y": 100,
+      "degrees": 0,
+      "type": "MACHINE",
+      "kind": "HBW",
+      "name": "HighBayWarehouse1",
+      "id": "hbw1"
+    },
+    {
+      "x": 100,
+      "y": 1325,
+      "degrees": 270,
+      "type": "MACHINE",
+      "kind": "SLC",
+      "name": "SortingLine1",
+      "id": "slc1"
+    },
+    {
+      "x": 410,
+      "y": 445,
+      "degrees": 90,
+      "type": "MACHINE",
+      "kind": "MPO",
+      "name": "MultiProcessingStation1",
+      "id": "mps1"
+    },
+    {
+      "x": 410,
+      "y": 540,
+      "degrees": 0,
+      "type": "MACHINE",
+      "kind": "VGR",
+      "name": "VacuumGripper2",
+      "id": "vgr2"
+    },
+    {
+      "x": 595,
+      "y": 970,
+      "degrees": 90,
+      "type": "MACHINE",
+      "kind": "VGR",
+      "name": "VacuumGripper1",
+      "id": "vgr1"
+    }
+  ]
+}
