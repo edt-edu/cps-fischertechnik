@@ -111,9 +111,54 @@ flowchart LR
     VGR2 <--> HBW["HighBayWarehouse01"]
 ----
 
-The gripper coordinates of these handover points are calibration values: they depend on each site realization
-(see, for example, the
-https://github.com/edt-edu/dt-setups/blob/main/REN_Setups/REN_1S1V_1C1V_1H1M_02/docs/README.md[REN_1S1V_1C1V_1H1M_02 gripper positions]).
+=== Named handover positions
+
+The gripper coordinates of these handover points are calibration values: they depend on each site realization.
+To abstract from them, the PLC controller of each site declares them as *named positions*
+(`named_positions` of `VacuumGripperParameters` in rppmcontroller). Missions refer only to these names,
+so the same missions run on every realization that declares the same names.
+
+[cols="1,2,3",options="header"]
+|===
+| Gripper | Named position | Handover point
+
+.6+| Gripper serving the sorting line
+| `SL_INPUT` | `SortingLine01` input
+| `SL_OUTPUT_WHITE` | `SortingLine01` white output
+| `SL_OUTPUT_RED` | `SortingLine01` red output
+| `SL_OUTPUT_BLUE` | `SortingLine01` blue output
+| `CB` | `ConveyorBelt01` end on its side
+| `ALT_CB` | `ConveyorBelt01` other end (alternative path, e.g. when the conveyor belt fails)
+
+.5+| Gripper serving the warehouse and the MPS
+| `HBW` | `HighBayWarehouse01` input/output
+| `MPS_INPUT` | `MultiProcessingStation01` input
+| `MPS_OUTPUT` | `MultiProcessingStation01` output
+| `CB` | `ConveyorBelt01` end on its side
+| `ALT_CB` | `ConveyorBelt01` other end (alternative path)
+|===
+
+The names are relative to each gripper: `CB` is the conveyor end that the gripper normally uses,
+and `ALT_CB` the end it uses on an alternative path.
+
+Examples of declarations:
+
+* REN_1S1V_1C1V_1H1M_02:
+  https://github.com/edt-edu/dt-setups/blob/main/REN_Setups/REN_1S1V_1C1V_1H1M_02/config/RevPi01/python/RevPi_Controller.py[RevPi01]
+  (sorting line side) and
+  https://github.com/edt-edu/dt-setups/blob/main/REN_Setups/REN_1S1V_1C1V_1H1M_02/config/RevPi02/python/RevPi_Controller.py[RevPi02]
+  (warehouse and MPS side). See also the
+  https://github.com/edt-edu/dt-setups/blob/main/REN_Setups/REN_1S1V_1C1V_1H1M_02/docs/README.md[measured gripper positions].
+* RWTH island 1:
+  https://github.com/edt-edu/dt-setups/blob/main/RWTH_Setup/scripts/island1_main.py[island1_main.py].
+
+Missions using them include the SysML missions (`ren_mission_01`, adapters in
+`factoryscada/backend/factoryscada-test-app`), the `Demo` dynamic mission of `factoryscada-core`, and the
+RWTH `missions_parallelized_rwth.yml` configuration.
+
+NOTE: The gripper numbering differs between sites. In REN_1S1V_1C1V_1H1M_02, `VacuumGripper01` serves the
+sorting line. In RWTH island 1, `VacuumGripper01` serves the warehouse and the MPS.
+The named positions are identical on both sites; only the gripper name that holds them changes.
 
 The paper describes the following reference process: a workpiece is retrieved from the high-bay warehouse,
 transferred to the conveyor belt, processed in the multi-processing station, returned to the conveyor,
