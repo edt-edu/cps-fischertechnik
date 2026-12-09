@@ -160,10 +160,6 @@ NOTE: The gripper numbering differs between sites. In REN_1S1V_1C1V_1H1M_02, `Va
 sorting line. In RWTH island 1, `VacuumGripper01` serves the warehouse and the MPS.
 The named positions are identical on both sites; only the gripper name that holds them changes.
 
-The paper describes the following reference process: a workpiece is retrieved from the high-bay warehouse,
-transferred to the conveyor belt, processed in the multi-processing station, returned to the conveyor,
-and finally inspected and routed by the sorting line.
-Mission sets may use these paths in either direction, and may use only a subset of the machines.
 
 [[realizations]]
 == Known site realizations and supported variations
