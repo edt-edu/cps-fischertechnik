@@ -1,0 +1,9 @@
+# Local build outputs and IDE files, not needed to build the image
+**/build
+**/bin
+**/.gradle
+**/.apt_generated
+**/.apt_generated_tests
+.classpath
+.project
+.settings

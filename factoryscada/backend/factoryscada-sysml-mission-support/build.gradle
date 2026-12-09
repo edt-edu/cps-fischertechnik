@@ -1,0 +1,21 @@
+// Plugs missions generated from SysML models by the sysml-mission-generator into the FactorySCADA core:
+// adapts the sysml-mission-runtime missions to the core mission extension SPI.
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+dependencies {
+    api project(':factoryscada-core')
+    // the generated missions extend its classes: exposed to the applications
+    api 'fr.inria.mbdo.mission:sysml-mission-runtime:1.1.0-SNAPSHOT'
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId = project.name
+            from components.java
+        }
+    }
+}

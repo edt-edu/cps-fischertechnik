@@ -1,0 +1,55 @@
+// Reusable FactorySCADA core: machines, PLC socket protocol, MQTT, YAML DSL missions, dynamic missions,
+// REST/WebSocket controllers. Spring Boot applications (one per setup) depend on it.
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+dependencies {
+    // Spring types appear in the core API (components, configuration, MQTT routing): exposed to the apps
+    api 'org.springframework.boot:spring-boot-starter'
+    api 'org.springframework.boot:spring-boot-starter-validation'
+    api 'org.springframework.boot:spring-boot-starter-web'
+    api 'org.springframework.boot:spring-boot-starter-websocket'
+    api 'org.springframework.boot:spring-boot-starter-integration'
+    api 'org.springframework.integration:spring-integration-mqtt'
+    api 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.17.0'
+    implementation 'com.fasterxml.jackson.module:jackson-module-jsonSchema:2.15.3'
+    implementation 'io.github.classgraph:classgraph:4.8.174'
+    implementation 'org.mapstruct:mapstruct:1.6.1'
+    runtimeOnly 'com.h2database:h2'
+    testImplementation 'io.projectreactor:reactor-test'
+}
+
+// The core must stay independent from the SysML mission tooling (sysml-mission-runtime, generated code):
+// SysML missions are plugged in through factoryscada-sysml-mission-support.
+def checkNoSysmlMissionDependency = tasks.register('checkNoSysmlMissionDependency') {
+    group = 'verification'
+    description = 'Fails if a fr.inria.mbdo.mission artifact is on the runtime classpath of the core.'
+    def runtimeClasspath = configurations.runtimeClasspath
+    doLast {
+        def forbidden = runtimeClasspath.incoming.resolutionResult.allComponents
+                .collect { it.moduleVersion }
+                .findAll { it != null && it.group.startsWith('fr.inria.mbdo.mission') }
+        if (!forbidden.isEmpty()) {
+            throw new GradleException("factoryscada-core must not depend on the SysML mission tooling: ${forbidden}")
+        }
+    }
+}
+// the context tests start the docgen runners, which write docgen/ relative to the working directory
+tasks.named('test') {
+    workingDir = rootProject.projectDir
+}
+
+tasks.named('check') {
+    dependsOn checkNoSysmlMissionDependency
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId = project.name
+            from components.java
+        }
+    }
+}

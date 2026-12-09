@@ -1,3 +1,7 @@
+// Root build of the FactorySCADA backend: shared configuration of all subprojects.
+// Plugins are declared here (apply false) so they are loaded once, in the root classloader,
+// and applied by the subprojects that need them.
+
 buildscript {
   dependencies {
     constraints {
@@ -11,133 +15,103 @@ buildscript {
 }
 
 plugins {
-    id 'java'
-    id 'maven-publish'
-    id 'org.springframework.boot' version '3.3.0'
-    id 'io.spring.dependency-management' version '1.1.5'
+    id 'org.springframework.boot' version '3.3.0' apply false
+    id 'io.spring.dependency-management' version '1.1.5' apply false
     // Allow configuration calls for setting up the eclipse annotation processing configuration.
-    id 'com.diffplug.eclipse.apt' version '3.37.2'
-    // generation of the SysML mission code from the SysML models (must be moved later to a separate module)
-
-    id 'fr.inria.mbdo.mission.sysml-mission-generator-gradle-plugin' version '1.2.0-SNAPSHOT'
+    id 'com.diffplug.eclipse.apt' version '3.37.2' apply false
+    // generation of the SysML mission code from the SysML models
+    id 'fr.inria.mbdo.mission.sysml-mission-generator-gradle-plugin' version '1.2.0-SNAPSHOT' apply false
 }
 
-group = 'io.github.mbdo'
-version = '0.0.1-SNAPSHOT'
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'io.spring.dependency-management'
+    apply plugin: 'com.diffplug.eclipse.apt'
 
-java {
-    sourceCompatibility = '21'
-}
+    group = 'io.github.mbdo'
+    version = '0.0.1-SNAPSHOT'
 
-configurations {
-    compileOnly {
-        extendsFrom annotationProcessor
+    java {
+        sourceCompatibility = '21'
     }
-}
 
-repositories {
-    mavenCentral()
-    // sysml-mission-runtime (required by the code produced by the sysml-mission-generator).
-    // GitHub Packages requires authentication, even for public packages.
-    // Local dev: gpr.user / gpr.key in ~/.gradle/gradle.properties
-    // GitHub Actions / Docker: GITHUB_ACTOR / GITHUB_TOKEN environment variables
-    maven {
-        name = 'GitHubPackages'
-        url = uri('https://maven.pkg.github.com/edt-edu/cps-fischertechnik')
-        credentials {
-            username = providers.gradleProperty('gpr.user')
-                    .orElse(providers.environmentVariable('GITHUB_ACTOR'))
-                    .orNull
-            password = providers.gradleProperty('gpr.key')
-                    .orElse(providers.environmentVariable('GITHUB_TOKEN'))
-                    .orNull
-        }
-        content {
-            includeGroupByRegex 'fr\\.inria\\.mbdo\\.mission.*'
-        }
+    // Keep parameter names in the bytecode (as the Spring Boot plugin does for the apps): Spring relies on them
+    // to resolve injection by parameter name and the names of @PathVariable / @RequestParam
+    tasks.withType(JavaCompile).configureEach {
+        options.compilerArgs << '-parameters'
     }
-}
 
-dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-validation'
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-starter-websocket'
-    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.17.0'
-    implementation 'com.fasterxml.jackson.module:jackson-module-jsonSchema:2.15.3'
-    implementation 'io.github.classgraph:classgraph:4.8.174'
-    implementation 'org.mapstruct:mapstruct:1.6.1'
-    implementation 'org.springframework.boot:spring-boot-starter'
-    implementation 'org.springframework.boot:spring-boot-starter-integration'
-    implementation 'org.springframework.integration:spring-integration-mqtt'
-    implementation 'fr.inria.mbdo.mission:sysml-mission-runtime:1.1.0-SNAPSHOT'
-    compileOnly 'org.projectlombok:lombok'
-    runtimeOnly 'com.h2database:h2'
-    annotationProcessor 'org.projectlombok:lombok'
-    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.1'
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testImplementation 'io.projectreactor:reactor-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-}
-
-sysmlGenerator {
-    inputFiles = files(	'../../sysml-mission-generator/missions-design-models/common/common_def.sysml',
-            '../../sysml-mission-generator/missions-design-models/zones/zones_def.sysml',
-            '../../sysml-mission-generator/missions-design-models/CB/cb_def.sysml',
-            '../../sysml-mission-generator/missions-design-models/VGR/vgr_def.sysml',
-            '../../sysml-mission-generator/missions-design-models/MPS/mps_def.sysml',
-            '../../sysml-mission-generator/missions-design-models/SL/sl_def.sysml',
-            '../../sysml-mission-generator/missions-design-models/CB/cb_missions_def.sysml',
-            '../../sysml-mission-generator/missions-design-models/VGR/vgr_missions_def.sysml',
-            '../../sysml-mission-generator/missions-design-models/VGR/vgr_cb_failure_missions_def.sysml',
-            '../../sysml-mission-generator/missions-design-models/SL/sl_missions_def.sysml',
-            '../../sysml-mission-generator/missions-design-models/MPS/mps_missions_def.sysml',
-            '../../sysml-mission-generator/missions-design-models/zones/zones_missions_def.sysml'
-    )
-    basePackageName = 'fr.inria.mbdo.mission.extensions.ren_mission_01'
-    //outputDirectory = file('generated-src/sysml')
-
-}
-
-/*bootJar {
-    enabled = false
-}
-jar {
-    enabled = true
-}*/
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-
-            groupId = project.group
-            artifactId = project.name
-            version = project.version
-
-            // ensure correct pom.xml
-        	from components.java
-
-        	// force deployment of "plain" jar without the "plain" keyword in the name
-        	artifact("$buildDir/libs/${project.name}-${project.version}-plain.jar") {
-                builtBy tasks.jar
-            }
-
-
+    configurations {
+        compileOnly {
+            extendsFrom annotationProcessor
         }
     }
 
     repositories {
+        mavenCentral()
+        // sysml-mission-runtime (required by the code produced by the sysml-mission-generator).
+        // GitHub Packages requires authentication, even for public packages.
+        // Local dev: gpr.user / gpr.key in ~/.gradle/gradle.properties
+        // GitHub Actions / Docker: GITHUB_ACTOR / GITHUB_TOKEN environment variables
         maven {
-            name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/edt-edu/cps-fischertechnik")
-
+            name = 'GitHubPackages'
+            url = uri('https://maven.pkg.github.com/edt-edu/cps-fischertechnik')
             credentials {
-                username = System.getenv("GITHUB_ACTOR")
-                password = System.getenv("GITHUB_TOKEN")
+                username = providers.gradleProperty('gpr.user')
+                        .orElse(providers.environmentVariable('GITHUB_ACTOR'))
+                        .orNull
+                password = providers.gradleProperty('gpr.key')
+                        .orElse(providers.environmentVariable('GITHUB_TOKEN'))
+                        .orNull
+            }
+            content {
+                includeGroupByRegex 'fr\\.inria\\.mbdo\\.mission.*'
+            }
+        }
+    }
+
+    // Spring Boot dependency versions (BOM), also for the library subprojects that do not apply the Boot plugin
+    dependencyManagement {
+        imports {
+            mavenBom org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
+        }
+    }
+
+    dependencies {
+        compileOnly 'org.projectlombok:lombok'
+        annotationProcessor 'org.projectlombok:lombok'
+        annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.1'
+        testImplementation 'org.springframework.boot:spring-boot-starter-test'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    tasks.named('test') {
+        useJUnitPlatform()
+    }
+
+    // Subprojects that apply maven-publish publish to GitHub Packages
+    plugins.withId('maven-publish') {
+        publishing {
+            repositories {
+                maven {
+                    name = "GitHubPackages"
+                    url = uri("https://maven.pkg.github.com/edt-edu/cps-fischertechnik")
+                    credentials {
+                        username = System.getenv("GITHUB_ACTOR")
+                        password = System.getenv("GITHUB_TOKEN")
+                    }
+                }
             }
         }
     }
 }
 
-tasks.named('test') {
-    useJUnitPlatform()
+// "./gradlew bootRun" from this folder selects the bootRun task of every application, which would start them
+// one after the other (the second one only once the first one stops): require choosing the application
+gradle.taskGraph.whenReady { graph ->
+    def bootRunTasks = graph.allTasks.findAll { it.name == 'bootRun' }
+    if (bootRunTasks.size() > 1) {
+        throw new GradleException("Several applications selected (${bootRunTasks*.path.join(', ')}): start one of them, " +
+                "e.g. ./gradlew :factoryscada-minimal-app:bootRun or ./gradlew :factoryscada-test-app:bootRun")
+    }
 }

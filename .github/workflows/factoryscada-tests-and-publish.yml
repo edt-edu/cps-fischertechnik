@@ -47,7 +47,7 @@ jobs:
           java-version: "21"
           cache: gradle
           cache-dependency-path: |
-            factoryscada/backend/*.gradle*
+            factoryscada/backend/**/*.gradle*
             factoryscada/backend/gradle.properties
             factoryscada/backend/gradle/wrapper/gradle-wrapper.properties
 
@@ -59,7 +59,7 @@ jobs:
         uses: dorny/test-reporter@v3
         with:
           name: Factory SCADA backend tests
-          path: factoryscada/backend/build/test-results/**/TEST-*.xml
+          path: factoryscada/backend/**/build/test-results/**/TEST-*.xml
           reporter: java-junit
           list-suites: all
           list-tests: failed
@@ -69,7 +69,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: factoryscada-backend
-          path: factoryscada/backend/build/libs/*.jar
+          path: factoryscada/backend/*/build/libs/*.jar
 
   backend-publish:
     name: Publish Maven package
@@ -101,10 +101,15 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       
       # remove old snapshots from GitHub Packages
-      - name: Cleanup sysml-mission-generator root
+      - name: Cleanup factoryscada-core
         uses: ./.github/actions/cleanup-maven-snapshots
         with:
-          package-name: io.github.mbdo.factoryscada
+          package-name: io.github.mbdo.factoryscada-core
+
+      - name: Cleanup factoryscada-sysml-mission-support
+        uses: ./.github/actions/cleanup-maven-snapshots
+        with:
+          package-name: io.github.mbdo.factoryscada-sysml-mission-support
           
   frontend-build:
     name: Factory SCADA frontend

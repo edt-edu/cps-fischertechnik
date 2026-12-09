@@ -10,8 +10,11 @@ Here is how you can run the project for development:
 
 ```bash
 cd backend
-gradle :bootRun
+./gradlew :factoryscada-test-app:bootRun
 ```
+
+`factoryscada-test-app` includes the missions generated from the SysML models; use `:factoryscada-minimal-app:bootRun`
+for the core features only. See the [backend README](backend/README.md) for the backend modules.
 
 ### Frontend
 
@@ -37,13 +40,13 @@ In order to do so, one needs to perform the following steps:
 ### Adding a template for a debug command
 
 If the command shall be usable in the debug view, it needs to be added to the `command-placeholder.yml` in the backend
-resources.
+core resources (`backend/factoryscada-core/src/main/resources`).
 
 ### Create a direct command
 
 In order for the command to be usable as direct command, some infrastructure needs to be added to be backend:
 
-In the `backend` module, ensure that the machine exists in `io.github.mbdo.factoryscada.domains` and then create a
+In the `backend/factoryscada-core` module, ensure that the machine exists in `io.github.mbdo.factoryscada.domains` and then create a
 command class in the respective `commands` sub-package.
 
 In the machine class itself, create a method with the respective command name.
