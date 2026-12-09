@@ -17,8 +17,8 @@ The backend is a Gradle multi-project build. The reusable FactorySCADA core is a
 flowchart BT
     support[factoryscada-sysml-mission-support] --> core[factoryscada-core]
     support --> runtime[sysml-mission-runtime]
-    minimal[factoryscada-minimal-app] --> core
-    testapp[factoryscada-test-app] --> support
+    minimal([factoryscada-minimal-app]) --> core
+    testapp([factoryscada-test-app]) --> support
     testapp -. generates code with .-> plugin[sysml-mission-generator-gradle-plugin]
 ```
 
