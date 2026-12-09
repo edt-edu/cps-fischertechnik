@@ -105,3 +105,13 @@ subprojects {
         }
     }
 }
+
+// "./gradlew bootRun" from this folder selects the bootRun task of every application, which would start them
+// one after the other (the second one only once the first one stops): require choosing the application
+gradle.taskGraph.whenReady { graph ->
+    def bootRunTasks = graph.allTasks.findAll { it.name == 'bootRun' }
+    if (bootRunTasks.size() > 1) {
+        throw new GradleException("Several applications selected (${bootRunTasks*.path.join(', ')}): start one of them, " +
+                "e.g. ./gradlew :factoryscada-minimal-app:bootRun or ./gradlew :factoryscada-test-app:bootRun")
+    }
+}

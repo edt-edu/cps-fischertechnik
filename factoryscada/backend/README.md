@@ -126,15 +126,18 @@ You may also adjust spring configuration values by passing `--spring.config.addi
 Choose the application to start (`factoryscada-test-app` or `factoryscada-minimal-app`); you have two options:
 
 1. **Using Gradle**:
-    - Execute the following command:
+    - Execute one of the following commands:
       ```sh
+      ./gradlew :factoryscada-minimal-app:bootRun
       ./gradlew :factoryscada-test-app:bootRun
       ```
+    - A plain `./gradlew bootRun` from this folder fails with a message: it would select both applications.
     - The application runs from the `factoryscada/backend` folder, so the documentation in `docgen/` is regenerated there.
 
 2. **Using the JAR File**:
     - After building the project, execute the following command to start the application:
       ```sh
+      java -jar factoryscada-minimal-app/build/libs/factoryscada-minimal-app-0.0.1-SNAPSHOT.jar
       java -jar factoryscada-test-app/build/libs/factoryscada-test-app-0.0.1-SNAPSHOT.jar
       ```
 
