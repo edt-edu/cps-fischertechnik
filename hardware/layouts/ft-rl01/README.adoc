@@ -101,7 +101,7 @@ The handover points are:
 | `ConveyorBelt01` feed and swap ends, `MultiProcessingStation01` input and output, `HighBayWarehouse01` input/output
 |===
 
-[mermaid]
+[source,mermaid]
 ----
 flowchart LR
     SL["SortingLine01"] <--> VGR1(["VacuumGripper01"])
