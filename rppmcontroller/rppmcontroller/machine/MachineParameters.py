@@ -71,6 +71,17 @@ class AxisParameters:
     This limit is induced by the physical setup."""
     pwm_standard_speed: int = 100
     """How fast the axis should move normally"""
+    allowed_overshoots: int | None = 10
+    """How often the axis may change the direction in order to reach the
+    current target, before the movement is aborted.
+    This setting can also be understood as how many overshoots are tolerated
+    or the maximum number of jitters"""
+    csv_log_file: str | None = None
+    """The name of a CSV file to log position, target and other data to.
+    Name should probably end in '.csv', although this is not enforced nor
+    required.
+    When omitted, no data is logged.
+    Existing CSV files will be overwritten when the controller is started."""
 
 
 class ControlParameters(ABC):

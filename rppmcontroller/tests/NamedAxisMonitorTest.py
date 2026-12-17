@@ -1,6 +1,6 @@
 import unittest
 
-from rppmcontroller.machine.Axis import Axis, AxisType
+from rppmcontroller.machine.Axis import ImpulseCounterAxis
 from rppmcontroller.machine.AxisMonitor import NamedAxisMonitor, Deviation
 from rppmcontroller.machine.MachineParameters import AxisMonitorParameters
 from rppmcontroller.utils.csv import CSVReader
@@ -19,7 +19,7 @@ class NamedAxisMonitorTestSuite(unittest.TestCase):
                                            movement_tolerance=1,
                                            measurement_interval=0,
                                            log_to_csv=False)
-        axis = Axis(AxisType.Counter, 0)
+        axis = ImpulseCounterAxis(0)
         self.monitor = NamedAxisMonitor.new(parameters, axis, "test axis")
 
     def test_calculate_highest_total_penalty(self):
@@ -112,7 +112,7 @@ class NamedAxisMonitorTestSuite(unittest.TestCase):
                                            major_deviation_penalty=2,
                                            measurement_interval=0,
                                            movement_tolerance=3)
-        axis = Axis(AxisType.Counter, 0)
+        axis = ImpulseCounterAxis(0)
         monitor = NamedAxisMonitor.new(parameters,
                                        axis,
                                        "I1VacuumGripper01_rotational")
