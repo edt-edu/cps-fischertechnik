@@ -223,7 +223,6 @@ class Axis:
             return AimFeedback(target_reached, direction)
 
         if error := self.goal_would_exceed_max_counter_value(counter_goal):
-            self._reset_overshoot_tracker(reason="max counter value exceeded")
             return AimFeedback(target_reached=False,
                                direction=PlusMinusStop.STOP,
                                out_of_reach_error=error)
@@ -232,7 +231,6 @@ class Axis:
         direction = self.calculate_direction()
 
         if error := self._detect_overshoot(counter_goal, direction):
-            self._reset_overshoot_tracker(reason="overshoot detected")
             return AimFeedback(target_reached=False,
                                direction=PlusMinusStop.STOP,
                                overshoot_limit_exceeded_error=error)
@@ -423,7 +421,8 @@ class Axis:
         self.__output_minus = False
         self.__output_plus = False
         self.__pwm_output = self.__standard_speed
-        self._reset_overshoot_tracker(reason="Resetting direction" f": {reason}" if reason is not None else "")
+        if reason is not None:
+            logging.debug(f"Resetting direction: {reason}")
 
         if self.__pid_controller is not None:
             self.__pid_controller.reset()
