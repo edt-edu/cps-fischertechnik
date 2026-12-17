@@ -277,15 +277,16 @@ class Axis:
             return None
 
         tracked_direction = tracker.last_direction
-        no_direction_change = tracked_direction == direction
-        if no_direction_change:
+
+        # Track direction changes which invert the direction
+        positive_direction_change = tracked_direction is PlusMinusStop.MINUS and direction is PlusMinusStop.PLUS
+        negative_direction_change = tracked_direction is PlusMinusStop.PLUS and direction is PlusMinusStop.MINUS
+        direction_inverted = positive_direction_change or negative_direction_change
+
+        if not direction_inverted:
             return None
 
         tracker.last_direction = direction
-
-        if direction == PlusMinusStop.STOP or tracked_direction == PlusMinusStop.STOP:
-            # starting or stopping movement is not an overshoot
-            return None
 
         self._warn(f"Detected overshoot of {self.counterValueCurrent - counter_goal} for direction {direction}")
         tracker.overshoot_count += 1
