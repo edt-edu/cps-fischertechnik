@@ -1,4 +1,5 @@
 import csv
+import os
 from typing import Any, Iterable, List
 
 
@@ -13,6 +14,11 @@ class CSVWriter:
     def write(self, row: Iterable[Any]):
         with open(self.path, "a", newline="") as file:
             csv.writer(file).writerow(row)
+
+    def delete_file(self) -> None:
+        """Deletes the file to which this writer would write"""
+        if os.path.exists(self.path):
+            os.remove(self.path)
 
 
 class CSVReader:

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-import os.path
 from dataclasses import dataclass
 from enum import Enum
 from math import sqrt
@@ -50,8 +49,7 @@ class NamedAxisMonitor:
 
         if csv_writer is not None:
             # delete old data to avoid data clutter
-            if os.path.exists(csv_writer.path):
-                os.remove(csv_writer.path)
+            csv_writer.delete_file()
 
             # add header if we intend to log data
             if parameters.log_to_csv:

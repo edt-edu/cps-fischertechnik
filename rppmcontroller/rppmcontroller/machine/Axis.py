@@ -15,6 +15,7 @@ from rppmcontroller.machine.PIDController import DiscretePIDController
 from rppmcontroller.utils.Counter import Counter
 from rppmcontroller.utils.ImpulseCounter import ImpulseCounter
 from rppmcontroller.utils.PlusMinusStop import PlusMinusStop
+from rppmcontroller.utils.csv import CSVWriter
 
 _DEFAULT_PWM_VALUE = 100
 
@@ -38,12 +39,14 @@ class Axis:
         approach_control = parameters.control_parameters if isinstance(
             parameters.control_parameters,
             ApproachParameters) else None
+        csv_writer = CSVWriter(parameters.csv_log_file) if parameters.csv_log_file is not None else None
         return Axis(tolerance=tolerance,
                     max_counter_value=parameters.max_counter_value,
                     pid_controller=pid_controller,
                     approach_control=approach_control,
                     allowed_overshoots=parameters.allowed_overshoots,
-                    name=name)
+                    name=name,
+                    csv_writer=csv_writer)
 
     def __init__(self,
                  tolerance: int,
@@ -53,7 +56,8 @@ class Axis:
                  pid_controller: DiscretePIDController | None = None,
                  approach_control: ApproachParameters | None = None,
                  allowed_overshoots: int | None = None,
-                 name: str | None = None):
+                 name: str | None = None,
+                 csv_writer: CSVWriter | None = None):
         """
         constructor creates ImpulseCounter object if necessary
         :param tolerance: How much tolerance the axis may have
@@ -64,6 +68,7 @@ class Axis:
         will not move to higher counter-values
         :param allowed_overshoots: How often the target value may be overshot before the movement will be aborted and the target is considered reached
         :param name: A name to be used in debug messages
+        :param csv_writer: A CSV writer to use for logging data
         """
         self._counter = Counter()
         self.__tolerance = tolerance
@@ -74,6 +79,11 @@ class Axis:
         self.__overshoot_tracker = _OvershootTracker(allowed_overshoots=allowed_overshoots,
                                                      debug_name=name) if allowed_overshoots is not None else None
         self.__name = name
+        self.__csv_writer = csv_writer
+        if csv_writer is not None:
+            csv_writer.delete_file()
+            csv_writer.write(["current_position", "target_position",
+                              "direction", "overshoot_count"])
 
         # current input state
         self.__at_ref_switch: bool = False
@@ -220,6 +230,7 @@ class Axis:
             target_reached = self.go_to_ref_switch()
             direction = self.calculate_direction()
             self._reset_overshoot_tracker(reason="going to ref-switch")
+            self.__log_to_csv(counter_goal=0)
             return AimFeedback(target_reached, direction)
 
         if error := self.goal_would_exceed_max_counter_value(counter_goal):
@@ -235,7 +246,19 @@ class Axis:
                                direction=PlusMinusStop.STOP,
                                overshoot_limit_exceeded_error=error)
 
+        self.__log_to_csv(counter_goal=counter_goal)
         return AimFeedback(target_reached, direction)
+
+    def __log_to_csv(self, *, counter_goal: int) -> None:
+        if self.__csv_writer is None:
+            return
+
+        current_position = self.counterValueCurrent
+        target_position = counter_goal
+        direction = self.calculate_direction()
+        overshoot_count = self.__overshoot_tracker.overshoot_count if self.__overshoot_tracker is not None else None
+        self.__csv_writer.write([current_position, target_position, direction,
+                                 overshoot_count])
 
     def _detect_overshoot(self,
                           counter_goal: int,

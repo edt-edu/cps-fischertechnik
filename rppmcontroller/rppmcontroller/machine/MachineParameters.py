@@ -76,6 +76,12 @@ class AxisParameters:
     current target, before the movement is aborted.
     This setting can also be understood as how many overshoots are tolerated
     or the maximum number of jitters"""
+    csv_log_file: str | None = None
+    """The name of a CSV file to log position, target and other data to.
+    Name should probably end in '.csv', although this is not enforced nor
+    required.
+    When omitted, no data is logged.
+    Existing CSV files will be overwritten when the controller is started."""
 
 
 class ControlParameters(ABC):
